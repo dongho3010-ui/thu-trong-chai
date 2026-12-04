@@ -252,7 +252,7 @@ animation:rip 2.6s cubic-bezier(.25,.6,.35,1) forwards}.rip.b{animation-delay:.4
 
 <script>
 /* hiện lỗi ra màn hình để dễ báo lại */
-(function(){const show=m=>{let d=document.getElementById("errBox");if(!d){d=document.createElement("div");d.id="errBox";d.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:99;padding:8px 12px;border-radius:10px;background:rgba(120,20,30,.9);color:#fff;font:13px/1.4 system-ui;pointer-events:none";(document.body||document.documentElement).appendChild(d)}d.textContent="Lỗi (bản 12): "+m};
+(function(){const show=m=>{let d=document.getElementById("errBox");if(!d){d=document.createElement("div");d.id="errBox";d.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:99;padding:8px 12px;border-radius:10px;background:rgba(120,20,30,.9);color:#fff;font:13px/1.4 system-ui;pointer-events:none";(document.body||document.documentElement).appendChild(d)}d.textContent="Lỗi (bản 13): "+m};
  addEventListener("error",e=>show((e.message||"?")+" @"+(e.lineno||"?")));addEventListener("unhandledrejection",e=>show(String(e.reason&&e.reason.message||e.reason)))})();
 </script>
 <script>
@@ -898,7 +898,7 @@ function init3D(){
   const sng=new T.BufferGeometry();sng.setAttribute("position",new T.BufferAttribute(sp2,3));
   const snow=new T.Points(sng,new T.PointsMaterial({map:softTex,color:0x9fc0ff,size:.07,transparent:true,opacity:.45,blending:T.AdditiveBlending,depthWrite:false,sizeAttenuation:true}));scene.add(snow);
 
-  let updClam=()=>{},updWreck=()=>{};
+  let updClam=()=>{},updWreck=()=>{},updFar=()=>{};
   /* ===== trang trí & sinh vật & sự kiện (thêm 12/2026) ===== */
   const gY=(x,z)=>FLOOR+Math.sin(x*.25)*.6+Math.cos(z*.31+x*.1)*.5+Math.sin(x*.9+z*.7)*.15;
   const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -1054,6 +1054,30 @@ function init3D(){
 
     updWreck=t=>{lanG.material.opacity=.35+.12*Math.sin(t*2.1)+.06*Math.sin(t*6.7);lanL.intensity=.8+.25*Math.sin(t*2.1);chG.material.opacity=.22+.1*Math.sin(t*1.7)}}
 
+  /* ===== trang trí rải rác ra xa, mờ dần trong làn nước (không có núi) ===== */
+  {const nearShip=(x,z)=>Math.hypot(x-12,z+13)<13,spot=(r0,r1)=>{for(;;){const a=Math.random()*6.28,d=r0+Math.pow(Math.random(),.8)*(r1-r0),x=Math.cos(a)*d,z=Math.sin(a)*d;if(!nearShip(x,z))return[x,z]}};
+    /* bụi tảo và cỏ biển xa */
+    const G=GB(),KC=[[.05,.12,.07],[.07,.15,.08],[.04,.1,.09],[.1,.13,.05]];
+    for(let c=0;c<55;c++){const [cx,cz]=spot(18,75),n=4+Math.floor(Math.random()*6),tall=Math.random()<.5;
+      for(let b=0;b<n;b++){const x=cx+rnd(-1.2,1.2),z=cz+rnd(-1.2,1.2),y0=gY(x,z)-.1,len=tall?rnd(4,11):rnd(1,3),ph=Math.random()*6.28,yaw=Math.random()*6.28,w=tall?rnd(.15,.3):rnd(.06,.12),sx=Math.cos(yaw)*w,sz=Math.sin(yaw)*w,col=KC[(c+b)%4];let pv=null;
+        for(let k=0;k<=8;k++){const u=k/8,y=u*len,ww=1-u*.7;const l=G.v(x-sx*ww,y0+y,z-sz*ww,col,y,len,ph,0,tall?.25:.45),r=G.v(x+sx*ww,y0+y,z+sz*ww,col,y,len,ph,0,tall?.25:.45);if(pv)G.q(pv[0],pv[1],l,r);pv=[l,r]}}}
+    /* quạt biển: tấm lưới phẳng đung đưa */
+    const FCOL=[[.55,.18,.3],[.45,.25,.55],[.65,.35,.2]];
+    for(let i=0;i<22;i++){const [x,z]=spot(16,65),y0=gY(x,z)-.1,h=rnd(1.5,3.2),wd=h*rnd(.8,1.2),yaw=Math.random()*6.28,dx=Math.cos(yaw),dz=Math.sin(yaw),ph=Math.random()*6.28,col=FCOL[i%3];
+      for(let s2=0;s2<9;s2++){const ang=(s2/8-.5)*1.6;let pv=null;for(let k=0;k<=6;k++){const u=k/6,rr=u*h,px=x+dx*Math.sin(ang)*rr*wd/h,pz=z+dz*Math.sin(ang)*rr*wd/h,py=y0+Math.cos(ang)*rr,ww=.03;
+          const l=G.v(px-dz*ww,py,pz+dx*ww,col,py-y0,h,ph,0,.2),r=G.v(px+dz*ww,py,pz-dx*ww,col,py-y0,h,ph,0,.2);if(pv)G.q(pv[0],pv[1],l,r);pv=[l,r]}}}
+    scene.add(new T.Mesh(G.build(),swayMat(T.MeshStandardMaterial,{roughness:1,emissive:0x000000},.05)));
+    /* san hô não tròn và cụm đá nhỏ */
+    const dome=new T.SphereGeometry(1,22,12,0,Math.PI*2,0,Math.PI/2);{const p=dome.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=p.getY(i),n=1+.06*Math.sin(x*14+z*9)*Math.sin(z*13-x*7);p.setXYZ(i,x*n,y*n,z*n)}dome.computeVertexNormals()}
+    const DC=[0x7a5a6a,0x5a6a7a,0x8a6a4a,0x6a5a8a];
+    for(let i=0;i<34;i++){const [x,z]=spot(14,70),m=new T.Mesh(dome,new T.MeshStandardMaterial({color:DC[i%4],roughness:.9}));const r=rnd(.5,1.8);m.scale.set(r,r*rnd(.5,.8),r);m.position.set(x,gY(x,z)-.15,z);scene.add(m)}
+    const rk=new T.MeshStandardMaterial({color:0x1c2a38,roughness:1,flatShading:true});
+    for(let i=0;i<40;i++){const [x,z]=spot(15,80),m=new T.Mesh(new T.DodecahedronGeometry(rnd(.4,1.4),0),rk);m.position.set(x,gY(x,z),z);m.scale.y=rnd(.4,.9);m.rotation.set(Math.random(),Math.random()*6,Math.random());scene.add(m)}
+    /* đốm sáng sinh vật xa xa: chập chờn và trôi chậm */
+    const far=[];for(let i=0;i<26;i++){const [x,z]=spot(25,70),s=new T.Sprite(new T.SpriteMaterial({map:softTex,color:[0x7fd8ff,0xc7a8ff,0xffd27a,0x8affd8][i%4],transparent:true,opacity:.5,blending:T.AdditiveBlending,depthWrite:false}));
+      s.scale.setScalar(rnd(1,2.6));s.position.set(x,rnd(-6,6),z);scene.add(s);far.push({s,ph:Math.random()*6.28,y:s.position.y})}
+    updFar=t=>{for(const f of far){f.s.material.opacity=.25+.25*Math.sin(t*.7+f.ph);f.s.position.y=f.y+Math.sin(t*.15+f.ph)*1.2}}}
+
   /* bọt khí sủi lên từ 3 khe dưới cát */
   const bubTex=tex(g=>{g.strokeStyle="rgba(255,255,255,.95)";g.lineWidth=7;g.beginPath();g.arc(64,64,52,0,6.2832);g.stroke();
     const r=g.createRadialGradient(46,44,0,46,44,22);r.addColorStop(0,"rgba(255,255,255,.9)");r.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=r;g.fillRect(0,0,128,128)});
@@ -1097,7 +1121,7 @@ function init3D(){
     else if(k===1){say("Đàn sứa cùng lúc phát sáng");EV.glowT=now}
     else{say("Phù du nở sáng quanh bạn");EV.bloomT=now}}
   function updDeco(t,dt){
-    const now=clock();updClam(t);updWreck(t);
+    const now=clock();updClam(t);updWreck(t);updFar(t);
     for(const b of bubs){b.y+=b.sp*dt;if(b.y>10.5)b.y=b.v.y;b.s.position.set(b.v.x+Math.sin(t*2.2+b.ph+b.y)*.12*(1+b.y-b.v.y)*.15,b.y,b.v.z+Math.cos(t*1.9+b.ph+b.y)*.1);
       const g=b.sz*(1+(b.y-b.v.y)*.03);b.s.scale.setScalar(g)}
     if(!reduce&&now>MT.next&&!MT.on){const a=Math.random()*6.28,y=rnd(-3,5),off=rnd(-6,6);MT.on=true;MT.t0=now;MT.dur=rnd(24,34);
@@ -1361,7 +1385,7 @@ setTimeout(()=>{if(!loaded&&!(window.claude&&window.claude.use))startLocal("Thư
 (async()=>{
   try{
     const use=window.claude&&window.claude.use;
-    if(!use){startLocal("Thư được lưu ngay trong máy này. Nhớ thỉnh thoảng sao lưu. (bản 12)");try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}return}
+    if(!use){startLocal("Thư được lưu ngay trong máy này. Nhớ thỉnh thoảng sao lưu. (bản 13)");try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}return}
     const [db,user]=await Promise.all([use("db"),use("user")]);
     const uid=user?await user.id():null;
     if(!db||!uid){startLocal("Đăng nhập để giữ thư lâu dài; hiện chỉ lưu trên trình duyệt này.");return}
