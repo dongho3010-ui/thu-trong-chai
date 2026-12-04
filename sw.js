@@ -1,5 +1,5 @@
 /* Lưu sẵn app và thư viện 3D để mở được cả khi mất mạng */
-const CACHE = "thu-trong-chai-v5";
+const CACHE = "thu-trong-chai-v6";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {
@@ -12,7 +12,7 @@ self.addEventListener("fetch", e => {
   const isPage = req.mode === "navigate" || url.pathname.endsWith("/index.html");
   if (isPage) {
     /* trang chính: lấy bản mới nếu có mạng, không có thì dùng bản đã lưu */
-    e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put("index.html", c)); return r; })
+    e.respondWith(fetch(req, { cache: "no-store" }).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put("index.html", c)); return r; })
       .catch(() => caches.match("index.html")));
     return;
   }
