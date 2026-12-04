@@ -252,7 +252,7 @@ animation:rip 2.6s cubic-bezier(.25,.6,.35,1) forwards}.rip.b{animation-delay:.4
 
 <script>
 /* hiện lỗi ra màn hình để dễ báo lại */
-(function(){const show=m=>{let d=document.getElementById("errBox");if(!d){d=document.createElement("div");d.id="errBox";d.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:99;padding:8px 12px;border-radius:10px;background:rgba(120,20,30,.9);color:#fff;font:13px/1.4 system-ui;pointer-events:none";(document.body||document.documentElement).appendChild(d)}d.textContent="Lỗi (bản 13): "+m};
+(function(){const show=m=>{let d=document.getElementById("errBox");if(!d){d=document.createElement("div");d.id="errBox";d.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:99;padding:8px 12px;border-radius:10px;background:rgba(120,20,30,.9);color:#fff;font:13px/1.4 system-ui;pointer-events:none";(document.body||document.documentElement).appendChild(d)}d.textContent="Lỗi (bản 14): "+m};
  addEventListener("error",e=>show((e.message||"?")+" @"+(e.lineno||"?")));addEventListener("unhandledrejection",e=>show(String(e.reason&&e.reason.message||e.reason)))})();
 </script>
 <script>
@@ -729,19 +729,19 @@ function init3D(){
   function updJelly(j,t){
     const p=pulse(t,j.ph);
     /* bơi lang thang: đổi hướng ngẫu nhiên, chuông đi trước, đẩy theo nhịp co bóp, trôi chậm khi nghỉ */
-    if(!j.pos){j.pos=j.home.clone().multiply(new T.Vector3(.45,.7,.45));j.vel=new T.Vector3();j.up=new T.Vector3(0,1,0);j.hd=Math.random()*6.2832;j.tgt=j.home.clone();j.nt=0;j.lt=t;j.wob=new T.Quaternion();j.qa=new T.Quaternion()}
+    if(!j.pos){j.pos=j.home.clone().multiply(new T.Vector3(1.2,.8,1.2));j.vel=new T.Vector3();j.up=new T.Vector3(0,1,0);j.hd=Math.random()*6.2832;j.tgt=j.home.clone();j.nt=0;j.lt=t;j.wob=new T.Quaternion();j.qa=new T.Quaternion()}
     const dt=Math.min(.05,Math.max(0,t-j.lt));j.lt=t;
     /* luôn ngóc chuông lên (nghiêng tối đa ~25°), bơi chậm; lên cao thì nghỉ và chìm từ từ rồi bơi lên lại */
     if(j.sink===undefined)j.sink=Math.random()<.3;
-    if(!j.sink&&j.pos.y>3.5+Math.sin(j.drift)*1.2){j.sink=true;j.rest=t+15+Math.random()*25}
-    if(j.sink&&(j.pos.y<-3||t>(j.rest||0))){j.sink=false}
+    if(!j.sink&&j.pos.y>5.5+Math.sin(j.drift)*1.5){j.sink=true;j.rest=t+15+Math.random()*25}
+    if(j.sink&&(j.pos.y<-4.5||t>(j.rest||0))){j.sink=false}
     if(t>j.nt){j.hd=Math.random()*6.2832;j.nt=t+12+Math.random()*16}
-    {const cx=j.pos.x,cz=j.pos.z;let hx=Math.cos(j.hd||0),hz=Math.sin(j.hd||0);{const l=Math.hypot(cx,cz);if(l>3.5){const w=Math.min(1,(l-3.5)/2);hx=hx*(1-w)-cx/l*w;hz=hz*(1-w)-cz/l*w}}
-      const tilt=j.sink?.12:.45,tw=new T.Vector3(hx*tilt,1,hz*tilt).normalize();j.up.lerp(tw,Math.min(1,dt*.25)).normalize()}
+    {const cx=j.pos.x,cz=j.pos.z;let hx=Math.cos(j.hd||0),hz=Math.sin(j.hd||0);{const l=Math.hypot(cx,cz);if(l>11){const w=Math.min(1,(l-11)/4);hx=hx*(1-w)-cx/l*w;hz=hz*(1-w)-cz/l*w}}
+      const tilt=j.sink?.12:.5,tw=new T.Vector3(hx*tilt,1,hz*tilt).normalize();j.up.lerp(tw,Math.min(1,dt*.25)).normalize()}
     const thrust=j.sink?0:Math.max(0,Math.sin(t*1.5+j.ph))*.55;
     j.vel.addScaledVector(j.up,thrust*dt).multiplyScalar(Math.exp(-dt*1.1));j.vel.y-=(j.sink?.17:.02)*dt;
     j.pos.addScaledVector(j.vel,dt);
-    j.pos.y=Math.max(-4,Math.min(5.5,j.pos.y));{const l=Math.hypot(j.pos.x,j.pos.z);if(l>6.5){j.pos.x*=6.5/l;j.pos.z*=6.5/l;j.vel.x*=.5;j.vel.z*=.5}}
+    j.pos.y=Math.max(-5.5,Math.min(7.5,j.pos.y));{const l=Math.hypot(j.pos.x,j.pos.z);if(l>17){j.pos.x*=17/l;j.pos.z*=17/l;j.vel.x*=.5;j.vel.z*=.5}}
     j.g.position.copy(j.pos);j.g.position.y+=p*.05;
     j.qa.setFromUnitVectors(new T.Vector3(0,1,0),j.up);j.wob.setFromAxisAngle(j.up,t*.15+j.drift);j.g.quaternion.copy(j.qa).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),Math.sin(t*.6+j.drift)*.08));
     const a=j.tg.attributes.position.array;let o=0;
@@ -1385,7 +1385,7 @@ setTimeout(()=>{if(!loaded&&!(window.claude&&window.claude.use))startLocal("Thư
 (async()=>{
   try{
     const use=window.claude&&window.claude.use;
-    if(!use){startLocal("Thư được lưu ngay trong máy này. Nhớ thỉnh thoảng sao lưu. (bản 13)");try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}return}
+    if(!use){startLocal("Thư được lưu ngay trong máy này. Nhớ thỉnh thoảng sao lưu. (bản 14)");try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}return}
     const [db,user]=await Promise.all([use("db"),use("user")]);
     const uid=user?await user.id():null;
     if(!db||!uid){startLocal("Đăng nhập để giữ thư lâu dài; hiện chỉ lưu trên trình duyệt này.");return}
