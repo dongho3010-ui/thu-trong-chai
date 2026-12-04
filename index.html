@@ -252,7 +252,7 @@ animation:rip 2.6s cubic-bezier(.25,.6,.35,1) forwards}.rip.b{animation-delay:.4
 
 <script>
 /* hiện lỗi ra màn hình để dễ báo lại */
-(function(){const show=m=>{let d=document.getElementById("errBox");if(!d){d=document.createElement("div");d.id="errBox";d.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:99;padding:8px 12px;border-radius:10px;background:rgba(120,20,30,.9);color:#fff;font:13px/1.4 system-ui;pointer-events:none";(document.body||document.documentElement).appendChild(d)}d.textContent="Lỗi (bản 9): "+m};
+(function(){const show=m=>{let d=document.getElementById("errBox");if(!d){d=document.createElement("div");d.id="errBox";d.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:99;padding:8px 12px;border-radius:10px;background:rgba(120,20,30,.9);color:#fff;font:13px/1.4 system-ui;pointer-events:none";(document.body||document.documentElement).appendChild(d)}d.textContent="Lỗi (bản 10): "+m};
  addEventListener("error",e=>show((e.message||"?")+" @"+(e.lineno||"?")));addEventListener("unhandledrejection",e=>show(String(e.reason&&e.reason.message||e.reason)))})();
 </script>
 <script>
@@ -1051,12 +1051,7 @@ function init3D(){
     const chG=new T.Sprite(new T.SpriteMaterial({map:softTex,color:0xffd36a,transparent:true,opacity:.3,blending:T.AdditiveBlending,depthWrite:false}));chG.scale.setScalar(1.8);chG.position.set(0,.35,0);chest.add(chG);
     chest.position.set(wx-4.2,gY(wx-4.2,wz+4.6)+.25,wz+4.6);chest.rotation.y=.7;scene.add(chest);
     W.position.set(wx,wy+1.4,wz);W.rotation.set(.18,-.75,.32);W.scale.setScalar(1.75);scene.add(W);
-    /* nền nước xanh ngọc sáng phía sau để con tàu nổi thành bóng đen sẫm như ảnh mẫu */
-    const back=new T.Sprite(new T.SpriteMaterial({map:softTex,color:0x2fb4c4,transparent:true,opacity:.32,blending:T.AdditiveBlending,depthWrite:false,fog:false}));
-    back.scale.set(70,55,1);back.position.set(wx*1.9,10,wz*1.9);scene.add(back);
-    const rim=new T.PointLight(0x48d6e4,2.2,60,1.5);rim.position.set(wx*1.5,16,wz*1.5);scene.add(rim);
-    for(let i=0;i<5;i++){const h=26,sm=new T.Mesh(new T.CylinderGeometry(.5,3+Math.random()*2,h,20,1,true),new T.MeshBasicMaterial({color:0x2fa8b8,transparent:true,opacity:.05,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,fog:false}));
-      sm.position.set(wx+rnd(-8,8),FLOOR+h/2,wz+rnd(-6,6));sm.rotation.z=rnd(-.25,.25);scene.add(sm)}
+
     updWreck=t=>{lanG.material.opacity=.35+.12*Math.sin(t*2.1)+.06*Math.sin(t*6.7);lanL.intensity=.8+.25*Math.sin(t*2.1);chG.material.opacity=.22+.1*Math.sin(t*1.7)}}
 
   /* bọt khí sủi lên từ 3 khe dưới cát */
@@ -1366,7 +1361,7 @@ setTimeout(()=>{if(!loaded&&!(window.claude&&window.claude.use))startLocal("Thư
 (async()=>{
   try{
     const use=window.claude&&window.claude.use;
-    if(!use){startLocal("Thư được lưu ngay trong máy này. Nhớ thỉnh thoảng sao lưu. (bản 9)");try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}return}
+    if(!use){startLocal("Thư được lưu ngay trong máy này. Nhớ thỉnh thoảng sao lưu. (bản 10)");try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}return}
     const [db,user]=await Promise.all([use("db"),use("user")]);
     const uid=user?await user.id():null;
     if(!db||!uid){startLocal("Đăng nhập để giữ thư lâu dài; hiện chỉ lưu trên trình duyệt này.");return}
