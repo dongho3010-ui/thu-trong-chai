@@ -110,7 +110,7 @@ background-image:repeating-linear-gradient(transparent 0 33px,var(--rule) 33px 3
 .gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}.gl.drag{cursor:grabbing}
 .gl-on>.paint,.gl-on>#rays,.gl-on>.dim,.gl-on>.kelp,.gl-on #bottles,.gl-on #jellies,.gl-on #motes{display:none}
 .rot{display:none;position:absolute;right:max(4vw,16px);bottom:16px;z-index:8;font-size:13px;color:#cfdcff;opacity:.75;pointer-events:none}.gl-on .rot{display:block}
-#fsBtn{right:calc(max(4vw,16px) + 54px)}#installBtn{position:absolute;right:calc(max(4vw,16px) + 108px);top:clamp(18px,4vh,40px);z-index:9;height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,236,180,.45);background:rgba(255,246,214,.14);color:#fffbe8;font-weight:600;backdrop-filter:blur(6px)}
+#fsBtn{right:calc(max(4vw,16px) + 54px)}#cloudBtn{right:calc(max(4vw,16px) + 108px)}#cloudBtn.on{border-color:rgba(130,230,170,.8);color:#b8ffd4}#installBtn{position:absolute;right:calc(max(4vw,16px) + 108px);top:clamp(18px,4vh,40px);z-index:9;height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,236,180,.45);background:rgba(255,246,214,.14);color:#fffbe8;font-weight:600;backdrop-filter:blur(6px)}
 :fullscreen .rot,:-webkit-full-screen .rot{display:none}
 .evt{position:absolute;left:50%;top:22%;transform:translate(-50%,0);z-index:9;color:#fffbe8;font:400 clamp(20px,3.2vw,28px)/1.2 Itim,cursive;text-shadow:0 0 18px rgba(255,214,110,.8),0 2px 10px #0008;opacity:0;pointer-events:none;white-space:nowrap}
 .evt.on{animation:evt 5s ease forwards}@keyframes evt{0%{opacity:0;transform:translate(-50%,10px)}15%,70%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-8px)}}
@@ -169,6 +169,7 @@ animation:rip 2.6s cubic-bezier(.25,.6,.35,1) forwards}.rip.b{animation-delay:.4
   <div id="jellies" aria-hidden="true"></div>
   <div id="motes" aria-hidden="true"></div>
   <div class="count"><h1>Thư trong chai <button class="tod" id="tod" hidden title="Bấm để xem thử các buổi khác"></button></h1><b id="n">…</b><span>lá thư đang trôi dưới biển</span><br><button class="btn fish" id="fish" hidden>Vớt một chai bất kì</button></div>
+  <button class="snd" id="cloudBtn" aria-label="Đồng bộ giữa các máy" title="Đồng bộ giữa các máy"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.2 4.5 4.5 0 0 0 7 18z"/></svg></button>
   <button class="snd" id="fsBtn" aria-label="Toàn màn hình" title="Toàn màn hình (ẩn thanh trên)" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <button class="snd" id="snd" aria-pressed="false" aria-label="Bật tiếng sóng" title="Bật tiếng sóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg></button>
   <div id="bottles"></div>
@@ -1229,7 +1230,7 @@ function loadFB(){if(cloud.loading)return cloud.loading;cloud.loading=(async()=>
   cloud.auth.onAuthStateChanged(u=>{cloud.u=u;if(cloud.unsub){cloud.unsub();cloud.unsub=null}
     if(u){try{localStorage.setItem(CK,"1")}catch(e){}startSync()}else{try{localStorage.removeItem(CK)}catch(e){}}syncUI()});
 })();return cloud.loading}
-function syncUI(){const b=$("#syncBtn");if(!b)return;
+function syncUI(){const b=$("#syncBtn"),cb=$("#cloudBtn");if(cb){cb.classList.toggle("on",!!cloud.u);cb.title=cloud.u?"Đang đồng bộ với "+(cloud.u.email||""):"Đồng bộ giữa các máy"}if(!b)return;
   if(cloud.u){syncTxt("Đang đồng bộ với "+(cloud.u.email||"tài khoản Google")+".");b.textContent="Đăng xuất"}
   else{syncTxt("Đồng bộ giữa các máy: đăng nhập Google một lần trên mỗi máy.");b.textContent="Đăng nhập Google để đồng bộ"}}
 function startSync(){let first=true;const col=cloud.db.collection("users").doc(cloud.u.uid).collection("letters");
@@ -1251,6 +1252,7 @@ $("#syncBtn").addEventListener("click",async()=>{const b=$("#syncBtn");b.disable
   catch(e){syncTxt("Không tải được phần đồng bộ, kiểm tra mạng rồi thử lại.")}
   b.disabled=false});
 try{if(localStorage.getItem(CK)==="1")loadFB().catch(()=>{})}catch(e){}
+$("#cloudBtn").addEventListener("click",ev=>{ev.stopPropagation();openShelf();setTimeout(()=>{$("#sync").scrollIntoView({block:"center",behavior:reduce?"auto":"smooth"});$("#syncBtn").focus({preventScroll:true})},250)});
 
 /* ---- khởi động ---- */
 function startLocal(msg){mode="local";entries=lsGet(LS,[]);sortE();loaded=true;$("#note").textContent=msg;renderAll()}
