@@ -64,6 +64,7 @@ h2{font:400 26px/1.15 Itim,cursive;margin:0 0 12px}
 .it{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}.dt{font-size:13px;color:var(--soft);white-space:nowrap}
 .empty{color:var(--soft);padding:14px 6px}
 #note{font-size:13px;color:var(--soft);margin-top:14px}
+.sync{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12);font-size:14px;color:var(--soft)}
 #homeBtn,#bakBtn{margin-top:14px;margin-right:8px}
 .lst{position:fixed;left:max(20px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));z-index:15;height:52px;padding:0 18px 0 14px;border-radius:999px;border:1px solid rgba(255,236,180,.45);background:rgba(10,26,74,.75);backdrop-filter:blur(6px);color:#fffbe8;display:flex;align-items:center;gap:8px;font-weight:600;box-shadow:0 0 18px rgba(255,214,110,.25)}
 .lst:hover{background:rgba(22,53,132,.85)}.lst svg{width:14px;transform:rotate(-35deg);filter:drop-shadow(0 0 4px rgba(255,214,110,.8))}#lstN{opacity:.75;font-weight:500}
@@ -193,6 +194,7 @@ animation:rip 2.6s cubic-bezier(.25,.6,.35,1) forwards}.rip.b{animation-delay:.4
     <div id="note">Đang mở biển…</div>
     <button class="btn" id="homeBtn">Thêm vào màn hình chính</button>
     <button class="btn" id="bakBtn">Sao lưu / chuyển thư</button>
+    <div class="sync" id="sync"><span id="syncTxt">Đồng bộ giữa các máy: đăng nhập Google một lần trên mỗi máy.</span><button class="btn" id="syncBtn">Đăng nhập Google để đồng bộ</button></div>
   </div>
 </div>
 
@@ -314,11 +316,11 @@ async function put(e){
   const body={title:e.title,body:e.body,mood:e.mood||"",created:e.created,updated:Date.now()};
   if(mode==="db")await col.doc(e.id).set(body);
   else{const i=entries.findIndex(x=>x.id===e.id),row={id:e.id,...body};if(i<0)entries.push(row);else entries[i]=row;sortE();
-    if(!lsSet(LS,entries))throw new Error("ls");renderAll()}
+    if(!lsSet(LS,entries))throw new Error("ls");renderAll();cloudPut(row)}
 }
 async function remove(id){
   if(mode==="db")await col.doc(id).delete();
-  else{entries=entries.filter(x=>x.id!==id);lsSet(LS,entries);renderAll()}
+  else{entries=entries.filter(x=>x.id!==id);lsSet(LS,entries);renderAll();cloudDel(id)}
 }
 
 /* ---- biển ---- */
@@ -1209,6 +1211,46 @@ $("#scene").addEventListener("pointerdown",e=>{if(e.target.closest("button,a,inp
 /* ---- chạy như app, dùng được khi mất mạng ---- */
 if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 {const l=$("#hLink");if(l)l.textContent=location.href.split("#")[0]}
+
+/* ---- đồng bộ qua Firebase: mỗi tài khoản Google chỉ đọc/ghi thư của chính mình ---- */
+const FBC={apiKey:"AIzaSyATgF2hxplZxOOBRtDI8NeLT2wrWvdVkVI",authDomain:"thu-trong-chai.firebaseapp.com",projectId:"thu-trong-chai",storageBucket:"thu-trong-chai.firebasestorage.app",messagingSenderId:"76016537800",appId:"1:76016537800:web:e6633d01932b3d7f0e55fd"};
+const cloud={u:null,db:null,auth:null,unsub:null,loading:null};
+const CK="nhatky.cloud",FBV="https://www.gstatic.com/firebasejs/10.12.2/";
+const syncTxt=t=>{const e=$("#syncTxt");if(e)e.textContent=t};
+function cloudDoc(id){return cloud.db.collection("users").doc(cloud.u.uid).collection("letters").doc(id)}
+function cloudPut(r){if(!cloud.u)return;cloudDoc(r.id).set({title:r.title||"",body:r.body||"",mood:r.mood||"",created:r.created,updated:r.updated||Date.now(),deleted:false}).catch(()=>syncTxt("Chưa đồng bộ được, có mạng lại sẽ tự gửi."))}
+function cloudDel(id){if(!cloud.u)return;cloudDoc(id).set({deleted:true,updated:Date.now()},{merge:true}).catch(()=>{})}
+const loadJs=src=>new Promise((ok,no)=>{const sc=document.createElement("script");sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+function loadFB(){if(cloud.loading)return cloud.loading;cloud.loading=(async()=>{
+  for(const f of ["firebase-app-compat.js","firebase-auth-compat.js","firebase-firestore-compat.js"])await loadJs(FBV+f);
+  const fb=window.firebase;fb.initializeApp(FBC);cloud.auth=fb.auth();cloud.db=fb.firestore();
+  try{await cloud.db.enablePersistence({synchronizeTabs:true})}catch(e){}
+  cloud.auth.getRedirectResult().catch(e=>syncTxt("Đăng nhập chưa được: "+(e.code||e.message)));
+  cloud.auth.onAuthStateChanged(u=>{cloud.u=u;if(cloud.unsub){cloud.unsub();cloud.unsub=null}
+    if(u){try{localStorage.setItem(CK,"1")}catch(e){}startSync()}else{try{localStorage.removeItem(CK)}catch(e){}}syncUI()});
+})();return cloud.loading}
+function syncUI(){const b=$("#syncBtn");if(!b)return;
+  if(cloud.u){syncTxt("Đang đồng bộ với "+(cloud.u.email||"tài khoản Google")+".");b.textContent="Đăng xuất"}
+  else{syncTxt("Đồng bộ giữa các máy: đăng nhập Google một lần trên mỗi máy.");b.textContent="Đăng nhập Google để đồng bộ"}}
+function startSync(){let first=true;const col=cloud.db.collection("users").doc(cloud.u.uid).collection("letters");
+  cloud.unsub=col.onSnapshot(snap=>{const remote=new Map();snap.forEach(d=>remote.set(d.id,d.data()));let changed=false;
+    for(const [id,r] of remote){const i=entries.findIndex(x=>x.id===id),l=i<0?null:entries[i],lu=l?(l.updated||l.created||0):0;
+      if(r.deleted){if(l&&lu<=r.updated){entries.splice(i,1);changed=true}}
+      else if(!l||(r.updated||0)>lu){const row={id,title:r.title||"",body:r.body||"",mood:r.mood||"",created:r.created||Date.now(),updated:r.updated||Date.now()};if(l)entries[i]=row;else entries.push(row);changed=true}}
+    if(first){first=false;for(const l of entries){const r=remote.get(l.id);if(!r||(!r.deleted&&(l.updated||l.created||0)>(r.updated||0)))cloudPut(l)}}
+    if(changed){sortE();lsSet(LS,entries);renderAll()}
+    syncTxt("Đang đồng bộ với "+(cloud.u.email||"tài khoản Google")+(snap.metadata.fromCache?" (đang chờ mạng)":"")+".")
+  },e=>syncTxt("Đồng bộ bị dừng: "+(e.code||e.message)))}
+$("#syncBtn").addEventListener("click",async()=>{const b=$("#syncBtn");b.disabled=true;
+  try{await loadFB();
+    if(cloud.u){await cloud.auth.signOut();syncTxt("Đã đăng xuất. Thư vẫn còn trong máy này.")}
+    else{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});syncTxt("Đang mở trang đăng nhập Google…");
+      try{await cloud.auth.signInWithPopup(p)}catch(e){
+        if(["auth/popup-blocked","auth/operation-not-supported-in-this-environment","auth/cancelled-popup-request","auth/web-storage-unsupported"].includes(e.code))await cloud.auth.signInWithRedirect(p);
+        else syncTxt(e.code==="auth/popup-closed-by-user"?"Bạn đã đóng cửa sổ đăng nhập.":"Đăng nhập chưa được: "+(e.code||e.message))}}}
+  catch(e){syncTxt("Không tải được phần đồng bộ, kiểm tra mạng rồi thử lại.")}
+  b.disabled=false});
+try{if(localStorage.getItem(CK)==="1")loadFB().catch(()=>{})}catch(e){}
 
 /* ---- khởi động ---- */
 function startLocal(msg){mode="local";entries=lsGet(LS,[]);sortE();loaded=true;$("#note").textContent=msg;renderAll()}
