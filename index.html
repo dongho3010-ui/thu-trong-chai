@@ -252,7 +252,7 @@ animation:rip 2.6s cubic-bezier(.25,.6,.35,1) forwards}.rip.b{animation-delay:.4
 
 <script>
 /* hiện lỗi ra màn hình để dễ báo lại */
-(function(){const show=m=>{let d=document.getElementById("errBox");if(!d){d=document.createElement("div");d.id="errBox";d.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:99;padding:8px 12px;border-radius:10px;background:rgba(120,20,30,.9);color:#fff;font:13px/1.4 system-ui;pointer-events:none";(document.body||document.documentElement).appendChild(d)}d.textContent="Lỗi (bản 6): "+m};
+(function(){const show=m=>{let d=document.getElementById("errBox");if(!d){d=document.createElement("div");d.id="errBox";d.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:99;padding:8px 12px;border-radius:10px;background:rgba(120,20,30,.9);color:#fff;font:13px/1.4 system-ui;pointer-events:none";(document.body||document.documentElement).appendChild(d)}d.textContent="Lỗi (bản 7): "+m};
  addEventListener("error",e=>show((e.message||"?")+" @"+(e.lineno||"?")));addEventListener("unhandledrejection",e=>show(String(e.reason&&e.reason.message||e.reason)))})();
 </script>
 <script>
@@ -898,6 +898,7 @@ function init3D(){
   const sng=new T.BufferGeometry();sng.setAttribute("position",new T.BufferAttribute(sp2,3));
   const snow=new T.Points(sng,new T.PointsMaterial({map:softTex,color:0x9fc0ff,size:.07,transparent:true,opacity:.45,blending:T.AdditiveBlending,depthWrite:false,sizeAttenuation:true}));scene.add(snow);
 
+  let updClam=()=>{},updWreck=()=>{};
   /* ===== trang trí & sinh vật & sự kiện (thêm 12/2026) ===== */
   const gY=(x,z)=>FLOOR+Math.sin(x*.25)*.6+Math.cos(z*.31+x*.1)*.5+Math.sin(x*.9+z*.7)*.15;
   const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -966,6 +967,64 @@ function init3D(){
     for(let i=0;i<9;i++){const a=Math.random()*6.28,d=rnd(2.5,15),x=Math.cos(a)*d,z=Math.sin(a)*d,m=new T.Mesh(shg,new T.MeshStandardMaterial({color:[0xffe2c8,0xffc8d6,0xf6f0e0][i%3],roughness:.5,emissive:0x1a1410}));
       m.position.set(x,gY(x,z)-.02,z);m.scale.set(1,.38,1.15);m.rotation.y=Math.random()*6.28;scene.add(m)}}
 
+  /* ===== thêm vỏ ốc, vỏ sò và thuyền đắm ===== */
+  {/* ốc xà cừ: thân xoắn hình nón có gờ xoắn ốc */
+    const conchG=(()=>{const pts=[];for(let i=0;i<=24;i++){const u=i/24,r=.05+.32*Math.sin(Math.PI*Math.pow(u,.7))*(1-u*.35);pts.push(new T.Vector2(r,u*1.1))}
+      const g=new T.LatheGeometry(pts,28);const p=g.attributes.position,col=[];
+      for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(z,x),rib=1+.12*Math.max(0,Math.sin(a*1+y*22));p.setX(i,x*rib);p.setZ(i,z*rib);
+        const st=.5+.5*Math.sin(a+y*22);col.push(.95-.25*st,.78-.3*st,.62-.3*st)}
+      g.setAttribute("color",new T.Float32BufferAttribute(col,3));g.computeVertexNormals();g.rotateZ(Math.PI/2);return g})();
+    const conchM=new T.MeshStandardMaterial({vertexColors:true,roughness:.45,emissive:0x1a120c});
+    for(let i=0;i<9;i++){const a=Math.random()*6.28,d=rnd(2.5,15),x=Math.cos(a)*d,z=Math.sin(a)*d,m=new T.Mesh(conchG,conchM);
+      m.position.set(x,gY(x,z)+.12,z);m.rotation.set(rnd(-.3,.3),Math.random()*6.28,rnd(-.2,.2));m.scale.setScalar(rnd(.6,1.1));scene.add(m)}
+    /* ốc tiền (cowrie): bầu dục bóng có đốm */
+    const cowG=new T.SphereGeometry(.22,20,12);{const p=cowG.attributes.position,col=[];for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+      if(y<0)p.setY(i,y*.3);const sp=Math.sin(x*40)*Math.sin(z*37)>.55?1:0,c=y>0?[.86-.4*sp,.62-.35*sp,.42-.25*sp]:[.95,.9,.82];col.push(...c)}
+      cowG.setAttribute("color",new T.Float32BufferAttribute(col,3));cowG.computeVertexNormals()}
+    const cowM=new T.MeshStandardMaterial({vertexColors:true,roughness:.2,metalness:.05,emissive:0x140c08});
+    for(let i=0;i<12;i++){const a=Math.random()*6.28,d=rnd(2,15),x=Math.cos(a)*d,z=Math.sin(a)*d,m=new T.Mesh(cowG,cowM);
+      m.position.set(x,gY(x,z)+.02,z);m.scale.set(1.5,1,1);m.rotation.y=Math.random()*6.28;scene.add(m)}
+    /* trai khổng lồ hé miệng, ngậm ngọc phát sáng */
+    {const x=-4.5,z=5.5,y=gY(x,z);const shellM=new T.MeshStandardMaterial({color:0xcfc6e6,roughness:.5,side:T.DoubleSide,emissive:0x100c18});
+      const half=new T.SphereGeometry(.9,28,10,0,Math.PI*2,0,Math.PI/2);{const p=half.attributes.position;for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i));p.setY(i,p.getY(i)*(1+.1*Math.cos(a*12)))}half.computeVertexNormals()}
+      const bot=new T.Mesh(half,shellM);bot.scale.set(1,.35,.8);bot.rotation.x=Math.PI;bot.position.set(x,y+.32,z);scene.add(bot);
+      const top=new T.Group();top.position.set(x,y+.32,z-.7);const tm=new T.Mesh(half,shellM);tm.scale.set(1,.35,.8);tm.position.z=.7;top.add(tm);top.rotation.x=-.55;scene.add(top);
+      const pearl=new T.Mesh(new T.SphereGeometry(.2,20,14),new T.MeshStandardMaterial({color:0xfff6ee,emissive:0xffe8f4,emissiveIntensity:.9,roughness:.15}));pearl.position.set(x,y+.42,z);scene.add(pearl);
+      const pg2=new T.Sprite(new T.SpriteMaterial({map:softTex,color:0xffd9ef,transparent:true,opacity:.5,blending:T.AdditiveBlending,depthWrite:false}));pg2.scale.setScalar(2.2);pg2.position.copy(pearl.position);scene.add(pg2);
+      updClam=t=>{top.rotation.x=-.45-.18*Math.max(0,Math.sin(t*.35));pg2.material.opacity=.35+.2*Math.sin(t*1.3)}}
+  }
+  /* thuyền đắm: thân gỗ nghiêng vùi trong cát, sườn gãy lộ ra, cột buồm gãy, cánh buồm rách bay phấp phới, đèn lồng còn le lói */
+  {const W=new T.Group(),wx=7,wz=-6.5,wy=gY(wx,wz);
+    const hullG=new T.SphereGeometry(1,40,16,0,Math.PI*2,Math.PI/2,Math.PI/2);{const p=hullG.attributes.position,col=[];
+      for(let i=0;i<p.count;i++){const y=p.getY(i),x=p.getX(i),pl=Math.floor((y+1)*9),k=(pl%2?.8:1)*(.85+.15*Math.sin(x*30+pl));col.push(.42*k,.27*k,.15*k)}
+      hullG.setAttribute("color",new T.Float32BufferAttribute(col,3))}
+    const wood=new T.MeshStandardMaterial({vertexColors:true,roughness:.9,side:T.DoubleSide,emissive:0x0c0704});
+    const hull=new T.Mesh(hullG,wood);hull.scale.set(4.2,1.5,1.5);W.add(hull);
+    const plank=new T.MeshStandardMaterial({color:0x4a3220,roughness:.95,emissive:0x080503});
+    for(let i=0;i<6;i++){const b=new T.Mesh(new T.BoxGeometry(1.2,.06,2.6),plank);b.position.set(-2.4+i*1.05,.02-(i===2?.25:0),0);b.rotation.set(rnd(-.08,.08),rnd(-.06,.06),i===2?.4:rnd(-.05,.05));if(i!==3)W.add(b)}
+    for(let i=0;i<5;i++){const r=new T.Mesh(new T.TorusGeometry(1.4,.07,6,18,Math.PI),plank);r.position.set(4.3+i*.55,0,0);r.rotation.set(0,Math.PI/2,Math.PI);r.scale.set(1,1-i*.12,1);W.add(r)}
+    const cab=new T.Mesh(new T.BoxGeometry(1.3,.9,1.8),plank);cab.position.set(-3,.45,0);cab.rotation.z=.05;W.add(cab);
+    const mast=new T.Mesh(new T.CylinderGeometry(.1,.14,4.2,10),plank);mast.position.set(.6,2,0);mast.rotation.z=-.25;W.add(mast);
+    const yard=new T.Mesh(new T.CylinderGeometry(.06,.06,2.6,8),plank);yard.position.set(1.2,3.6,0);yard.rotation.set(Math.PI/2,0,.2);W.add(yard);
+    const broken=new T.Mesh(new T.CylinderGeometry(.09,.1,2.6,10),plank);broken.position.set(2.6,.25,1.4);broken.rotation.set(.3,.4,Math.PI/2-.15);W.add(broken);
+    const sailG=new T.PlaneGeometry(2.3,2,14,12);{const p=sailG.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);if(y<-.3&&Math.sin(x*9)>.2)p.setY(i,y+.35*Math.sin(x*9))}}
+    const sailM=new T.MeshStandardMaterial({color:0xd8ccb0,roughness:1,side:T.DoubleSide,transparent:true,opacity:.75,emissive:0x15120c});
+    sailM.onBeforeCompile=sh=>{sh.uniforms.t=U.t;sh.vertexShader="uniform float t;\n"+sh.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nfloat w=clamp((1.-position.y)*.5,0.,1.);transformed.z+=sin(t*1.3+position.x*2.+position.y*1.5)*.25*w+sin(t*2.1+position.x*4.)*.06;")};
+    const sail=new T.Mesh(sailG,sailM);sail.position.set(1.1,2.45,.05);sail.rotation.z=-.2;W.add(sail);
+    const lan=new T.Mesh(new T.SphereGeometry(.16,14,10),new T.MeshStandardMaterial({color:0xffd27a,emissive:0xffb648,emissiveIntensity:1.4}));lan.position.set(-2.4,1.05,.95);W.add(lan);
+    const lanG=new T.Sprite(new T.SpriteMaterial({map:softTex,color:0xffb64a,transparent:true,opacity:.6,blending:T.AdditiveBlending,depthWrite:false}));lanG.scale.setScalar(2.6);lanG.position.copy(lan.position);W.add(lanG);
+    const lanL=new T.PointLight(0xffb24a,1.3,9,2);lanL.position.copy(lan.position);W.add(lanL);
+    /* rương báu lấp lánh cạnh thuyền */
+    const chest=new T.Group();const cb=new T.Mesh(new T.BoxGeometry(.9,.5,.6),plank);chest.add(cb);
+    const lid=new T.Mesh(new T.CylinderGeometry(.3,.3,.9,12,1,false,0,Math.PI),plank);lid.rotation.set(0,0,Math.PI/2);lid.position.set(0,.25,-.05);lid.rotation.x=-.6;chest.add(lid);
+    const gold=new T.MeshStandardMaterial({color:0xffcf5a,metalness:.8,roughness:.3,emissive:0x6a4a08});
+    for(let i=0;i<14;i++){const c=new T.Mesh(new T.CylinderGeometry(.07,.07,.02,10),gold);c.position.set(rnd(-.35,.35),.26+rnd(0,.08),rnd(-.2,.2));c.rotation.set(rnd(-1,1),0,rnd(-1,1));chest.add(c)}
+    for(let i=0;i<8;i++){const c=new T.Mesh(new T.CylinderGeometry(.07,.07,.02,10),gold);c.position.set(rnd(-.9,.9),-.22,rnd(.35,1));chest.add(c)}
+    chest.position.set(-1.2,-1.05,2.2);chest.rotation.y=.5;W.add(chest);
+    const chG=new T.Sprite(new T.SpriteMaterial({map:softTex,color:0xffd36a,transparent:true,opacity:.35,blending:T.AdditiveBlending,depthWrite:false}));chG.scale.setScalar(1.8);chG.position.set(-1.2,-.7,2.2);W.add(chG);
+    W.position.set(wx,wy+.55,wz);W.rotation.set(.12,-.7,.3);W.scale.setScalar(1.05);scene.add(W);
+    updWreck=t=>{lanG.material.opacity=.45+.15*Math.sin(t*2.3)+.08*Math.sin(t*7.1);lanL.intensity=1.1+.3*Math.sin(t*2.3);chG.material.opacity=.25+.12*Math.sin(t*1.7)}}
+
   /* bọt khí sủi lên từ 3 khe dưới cát */
   const bubTex=tex(g=>{g.strokeStyle="rgba(255,255,255,.95)";g.lineWidth=7;g.beginPath();g.arc(64,64,52,0,6.2832);g.stroke();
     const r=g.createRadialGradient(46,44,0,46,44,22);r.addColorStop(0,"rgba(255,255,255,.9)");r.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=r;g.fillRect(0,0,128,128)});
@@ -1009,7 +1068,7 @@ function init3D(){
     else if(k===1){say("Đàn sứa cùng lúc phát sáng");EV.glowT=now}
     else{say("Phù du nở sáng quanh bạn");EV.bloomT=now}}
   function updDeco(t,dt){
-    const now=clock();
+    const now=clock();updClam(t);updWreck(t);
     for(const b of bubs){b.y+=b.sp*dt;if(b.y>10.5)b.y=b.v.y;b.s.position.set(b.v.x+Math.sin(t*2.2+b.ph+b.y)*.12*(1+b.y-b.v.y)*.15,b.y,b.v.z+Math.cos(t*1.9+b.ph+b.y)*.1);
       const g=b.sz*(1+(b.y-b.v.y)*.03);b.s.scale.setScalar(g)}
     if(!reduce&&now>MT.next&&!MT.on){const a=Math.random()*6.28,y=rnd(-3,5),off=rnd(-6,6);MT.on=true;MT.t0=now;MT.dur=rnd(24,34);
@@ -1273,7 +1332,7 @@ setTimeout(()=>{if(!loaded&&!(window.claude&&window.claude.use))startLocal("Thư
 (async()=>{
   try{
     const use=window.claude&&window.claude.use;
-    if(!use){startLocal("Thư được lưu ngay trong máy này. Nhớ thỉnh thoảng sao lưu. (bản 6)");try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}return}
+    if(!use){startLocal("Thư được lưu ngay trong máy này. Nhớ thỉnh thoảng sao lưu. (bản 7)");try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}return}
     const [db,user]=await Promise.all([use("db"),use("user")]);
     const uid=user?await user.id():null;
     if(!db||!uid){startLocal("Đăng nhập để giữ thư lâu dài; hiện chỉ lưu trên trình duyệt này.");return}
