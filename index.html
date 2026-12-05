@@ -128,6 +128,15 @@ animation:rip 2.6s cubic-bezier(.25,.6,.35,1) forwards}.rip.b{animation-delay:.4
 .snd{position:absolute;right:max(4vw,16px);top:clamp(18px,4vh,40px);z-index:9;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,236,180,.45);background:rgba(255,246,214,.14);color:#fffbe8;backdrop-filter:blur(6px);display:grid;place-items:center;padding:0}
 .snd:hover{background:rgba(255,246,214,.28)}.snd svg{width:22px;height:22px}.snd[aria-pressed=true]{box-shadow:0 0 16px rgba(255,214,110,.45)}
 .moods{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.mood.add{border-style:dashed;background:transparent;font-weight:600}
+.mform{margin:4px 0 10px;padding:12px;border-radius:12px;background:#ffffff70;border:1px solid #00000014}.mform[hidden]{display:none}
+.mrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+#mName{flex:1;min-width:160px;height:40px;border:1px solid #00000022;border-radius:10px;padding:0 10px;font-size:16px;background:#fff;color:#3b3420}
+#mColor{width:48px;height:40px;border:0;padding:0;background:none;cursor:pointer}
+.msw{display:flex;flex-wrap:wrap;gap:6px}.msw button{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #00000022;cursor:pointer}
+.msw button[aria-pressed=true]{box-shadow:0 0 0 3px #3b3420}
+.mmine{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.mmine span{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 4px 0 10px;border-radius:999px;background:#fff;font-size:13px;color:#3b3420}
+.mmine i{width:10px;height:10px;border-radius:50%;background:var(--c)}.mmine button{width:26px;height:26px;border:0;border-radius:50%;background:#00000010;cursor:pointer;color:#7a3b2c}
 .mood{height:36px;padding:0 12px;border-radius:999px;border:1px solid #00000018;background:#ffffff80;color:#3b3420;font-size:14px;display:inline-flex;align-items:center;gap:6px}
 .mood i{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
 .mood[aria-pressed=true]{background:#fff;border-color:#3b3420;font-weight:600}
@@ -204,6 +213,12 @@ animation:rip 2.6s cubic-bezier(.25,.6,.35,1) forwards}.rip.b{animation-delay:.4
     <h2 id="wHead">Viết một lá thư</h2>
     <div class="date" id="wDate"></div>
     <div class="moods" id="moods" role="group" aria-label="Cảm xúc của lá thư"></div>
+    <div class="mform" id="mForm" hidden>
+      <div class="mrow"><input id="mName" maxlength="24" placeholder="Tên cảm xúc, ví dụ: Bồi hồi" autocomplete="off"><input type="color" id="mColor" value="#7fd8ff" aria-label="Chọn màu"></div>
+      <div class="msw" id="mSw"></div>
+      <div class="mrow"><button class="btn pri" id="mSave">Thêm cảm xúc</button><button class="btn" id="mCancel">Đóng</button><span id="mMsg" class="date"></span></div>
+      <div class="mmine" id="mMine"></div>
+    </div>
     <input id="title" placeholder="Gửi…  (không bắt buộc)" autocomplete="off">
     <textarea id="body" placeholder="Điều bạn muốn viết hôm nay…"></textarea>
     <div class="bar">
@@ -252,7 +267,7 @@ animation:rip 2.6s cubic-bezier(.25,.6,.35,1) forwards}.rip.b{animation-delay:.4
 
 <script>
 /* hiện lỗi ra màn hình để dễ báo lại */
-(function(){const show=m=>{let d=document.getElementById("errBox");if(!d){d=document.createElement("div");d.id="errBox";d.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:99;padding:8px 12px;border-radius:10px;background:rgba(120,20,30,.9);color:#fff;font:13px/1.4 system-ui;pointer-events:none";(document.body||document.documentElement).appendChild(d)}d.textContent="Lỗi (bản 14): "+m};
+(function(){const show=m=>{let d=document.getElementById("errBox");if(!d){d=document.createElement("div");d.id="errBox";d.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:99;padding:8px 12px;border-radius:10px;background:rgba(120,20,30,.9);color:#fff;font:13px/1.4 system-ui;pointer-events:none";(document.body||document.documentElement).appendChild(d)}d.textContent="Lỗi (bản 15): "+m};
  addEventListener("error",e=>show((e.message||"?")+" @"+(e.lineno||"?")));addEventListener("unhandledrejection",e=>show(String(e.reason&&e.reason.message||e.reason)))})();
 </script>
 <script>
@@ -313,8 +328,15 @@ function seaPick(){if(entries.length<=NEWB+OLDB)return entries;const fresh=entri
     for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}oldPick=[...(oldPick||[]),...pool].slice(0,Math.min(OLDB,rest.length))}
   const keep=new Set(oldPick);return fresh.concat(rest.filter(e=>keep.has(e.id)))}
 const MAXB=80;
-const MOODS=[["vui","Vui","#ffd23f"],["thuong","Thương","#ff7eb6"],["binhyen","Bình yên","#4ff0c4"],["nho","Nhớ","#ffa04d"],["buon","Buồn","#4f9dff"],["lo","Lo lắng","#b38bff"],["gian","Giận","#ff5a3c"]];
-const DEF="#ffd27a";const mcol=k=>{const m=MOODS.find(x=>x[0]===k);return m?m[2]:DEF};const mname=k=>{const m=MOODS.find(x=>x[0]===k);return m?m[1]:""};
+const BASEM=[["vui","Vui","#ffd23f"],["thuong","Thương","#ff7eb6"],["binhyen","Bình yên","#4ff0c4"],["nho","Nhớ","#ffa04d"],["buon","Buồn","#4f9dff"],["lo","Lo lắng","#b38bff"],["gian","Giận","#ff5a3c"]];
+const MK="nhatky.moods";let CUSTOM=(()=>{try{const a=JSON.parse(localStorage.getItem(MK)||"[]");return Array.isArray(a)?a.filter(m=>m&&/^c_[a-z0-9]{3,20}$/.test(m.k)&&/^#[0-9a-f]{6}$/i.test(m.c)):[]}catch(e){return[]}})();
+let MOODS=[];const rebuildMoods=()=>{MOODS=BASEM.concat(CUSTOM.filter(m=>!m.del).map(m=>[m.k,m.n,m.c]))};rebuildMoods();
+const saveMoods=(sync=true)=>{try{localStorage.setItem(MK,JSON.stringify(CUSTOM))}catch(e){}rebuildMoods();if(sync&&typeof cloudMoods==="function")cloudMoods()};
+/* thư tự mang theo tên + màu cảm xúc riêng, để máy khác hoặc khi nhập vẫn hiện đúng */
+const learnMood=e=>{if(!e||!e.mood||!/^c_/.test(e.mood)||!e.mn||!/^#[0-9a-f]{6}$/i.test(e.mc||""))return false;if(CUSTOM.some(m=>m.k===e.mood))return false;CUSTOM.push({k:e.mood,n:String(e.mn).slice(0,24),c:e.mc,u:Date.now()});return true};
+const DEF="#ffd27a";const mfind=k=>MOODS.find(x=>x[0]===k);
+const mcol=k=>{const m=mfind(k);if(m)return m[2];const e=entries.find(x=>x.mood===k&&x.mc);return e?e.mc:DEF};
+const mname=k=>{const m=mfind(k);if(m)return m[1];const e=entries.find(x=>x.mood===k&&x.mn);return e?e.mn:""};
 let selMood="";
 
 let entries=[],mode="local",col=null,editing=null,justDropped=null,busy=false,opened=null,loaded=false;
@@ -326,7 +348,7 @@ const lsGet=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch(e){r
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 const sortE=()=>entries.sort((a,b)=>b.created-a.created);
 async function put(e){
-  const body={title:e.title,body:e.body,mood:e.mood||"",created:e.created,updated:Date.now()};
+  const cm=CUSTOM.find(m=>m.k===e.mood),body={title:e.title,body:e.body,mood:e.mood||"",created:e.created,updated:Date.now()};if(cm){body.mn=cm.n;body.mc=cm.c}else if(e.mn&&e.mc){body.mn=e.mn;body.mc=e.mc}
   if(mode==="db")await col.doc(e.id).set(body);
   else{const i=entries.findIndex(x=>x.id===e.id),row={id:e.id,...body};if(i<0)entries.push(row);else entries[i]=row;sortE();
     if(!lsSet(LS,entries))throw new Error("ls");renderAll();cloudPut(row)}
@@ -473,9 +495,24 @@ function openWriter(){$("#writer").classList.add("on");grow();setTimeout(()=>$("
 function closeWriter(){$("#writer").classList.remove("on");if(editing)setDraftUI();$("#fab").focus({preventScroll:true})}
 $("#fab").addEventListener("click",openWriter);
 $("#writer").addEventListener("click",ev=>{if(ev.target.id==="writer")closeWriter()});
-$("#moods").innerHTML=MOODS.map(m=>`<button class="mood" data-k="${m[0]}" aria-pressed="false"><i style="--c:${m[2]}"></i>${m[1]}</button>`).join("");
+function drawMoods(){$("#moods").innerHTML=MOODS.map(m=>`<button class="mood" data-k="${esc(m[0])}" aria-pressed="${m[0]===selMood}"><i style="--c:${m[2]}"></i>${esc(m[1])}</button>`).join("")+`<button class="mood add" id="mAdd" aria-expanded="false">+ Cảm xúc của bạn</button>`}
+drawMoods();
 function setMood(k){selMood=k||"";for(const b of document.querySelectorAll(".mood"))b.setAttribute("aria-pressed",String(b.dataset.k===selMood))}
-$("#moods").addEventListener("click",ev=>{const b=ev.target.closest(".mood");if(!b)return;setMood(selMood===b.dataset.k?"":b.dataset.k);if(!editing)lsSet(DR,{...lsGet(DR,{}),mood:selMood})});
+$("#moods").addEventListener("click",ev=>{if(ev.target.closest("#mAdd")){openMoodForm();return}const b=ev.target.closest(".mood");if(!b)return;setMood(selMood===b.dataset.k?"":b.dataset.k);if(!editing)lsSet(DR,{...lsGet(DR,{}),mood:selMood})});
+/* tạo cảm xúc riêng: tên + màu */
+const SW=["#ff6b8a","#ff9f5a","#ffd23f","#b8e86a","#4ff0c4","#5fd3ff","#4f7dff","#9b7bff","#e07bff","#ff7eb6","#c9a27a","#e8eef5"];
+function openMoodForm(){const f=$("#mForm");f.hidden=!f.hidden;$("#mAdd")&&$("#mAdd").setAttribute("aria-expanded",String(!f.hidden));if(f.hidden)return;
+  $("#mMsg").textContent="";$("#mName").value="";$("#mSw").innerHTML=SW.map(c=>`<button data-c="${c}" style="background:${c}" aria-label="Màu ${c}" aria-pressed="${c===$("#mColor").value}"></button>`).join("");drawMine();$("#mName").focus()}
+function drawMine(){const mine=CUSTOM.filter(m=>!m.del);$("#mMine").innerHTML=mine.length?mine.map(m=>`<span><i style="--c:${m.c}"></i>${esc(m.n)}<button data-k="${m.k}" aria-label="Xoá ${esc(m.n)}">×</button></span>`).join(""):""}
+$("#mSw").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("#mColor").value=b.dataset.c;for(const x of $("#mSw").children)x.setAttribute("aria-pressed",String(x===b))});
+$("#mCancel").addEventListener("click",()=>{$("#mForm").hidden=true});
+$("#mSave").addEventListener("click",()=>{const n=$("#mName").value.trim().replace(/\s+/g," "),c=$("#mColor").value.toLowerCase();
+  if(!n){$("#mMsg").textContent="Nhập tên cảm xúc trước nhé";return}
+  if(MOODS.some(m=>m[1].toLowerCase()===n.toLowerCase())){$("#mMsg").textContent="Đã có cảm xúc tên này";return}
+  const k="c_"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);CUSTOM.push({k,n,c,u:Date.now()});saveMoods();
+  $("#mForm").hidden=true;drawMoods();setMood(k);if(!editing)lsSet(DR,{...lsGet(DR,{}),mood:k})});
+$("#mMine").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const m=CUSTOM.find(x=>x.k===b.dataset.k);if(!m)return;
+  m.del=true;m.u=Date.now();saveMoods();if(selMood===m.k)setMood("");drawMoods();drawMine();renderAll()});
 function setDraftUI(){editing=null;$("#wHead").textContent="Viết một lá thư";$("#drop").textContent="Thả xuống biển";$("#cancel").textContent="Để sau";
   $("#wDate").textContent=fmtFull(Date.now());const d=lsGet(DR,{});$("#title").value=d.title||"";$("#body").value=d.body||"";setMood(d.mood);refresh();dot()}
 function dot(){$("#dotd").hidden=!!editing||!($("#title").value.trim()||$("#body").value.trim())}
@@ -1322,14 +1359,14 @@ $("#scene").addEventListener("pointerdown",e=>{if(e.target.closest("button,a,inp
 /* ---- sao lưu / chuyển thư ---- */
 {const bk=$("#bak");$("#bakBtn").addEventListener("click",()=>{$("#bInfo").textContent=entries.length+" lá thư";$("#bMsg").textContent="";bk.classList.add("on")});
  const close=()=>bk.classList.remove("on");$("#bClose").addEventListener("click",close);bk.addEventListener("click",e=>{if(e.target===bk)close()});
- $("#bCopy").addEventListener("click",async()=>{const txt="THUTRONGCHAI1:"+btoa(unescape(encodeURIComponent(JSON.stringify(entries.map(e=>({id:e.id,title:e.title||"",body:e.body||"",mood:e.mood||"",created:e.created,updated:e.updated||e.created}))))));
+ $("#bCopy").addEventListener("click",async()=>{const txt="THUTRONGCHAI1:"+btoa(unescape(encodeURIComponent(JSON.stringify(entries.map(e=>Object.assign({id:e.id,title:e.title||"",body:e.body||"",mood:e.mood||"",created:e.created,updated:e.updated||e.created},e.mn?{mn:e.mn,mc:e.mc}:{}))))));
    try{await navigator.clipboard.writeText(txt);$("#bInfo").textContent="Đã sao chép "+entries.length+" lá thư"}catch(e){const t=$("#bIn");t.value=txt;t.select();$("#bInfo").textContent="Không tự sao chép được, hãy chọn hết chữ trong ô rồi sao chép"}});
  $("#bImp").addEventListener("click",async()=>{const raw=$("#bIn").value.trim(),m=$("#bMsg");let arr;
    try{const b=raw.startsWith("THUTRONGCHAI1:")?raw.slice(14):raw;arr=JSON.parse(raw.startsWith("[")?raw:decodeURIComponent(escape(atob(b))))}catch(e){m.textContent="Nội dung dán vào không đúng";return}
    if(!Array.isArray(arr)){m.textContent="Nội dung dán vào không đúng";return}
    const have=new Set(entries.map(e=>e.id));let n=0;
    for(const e of arr){if(!e||typeof e.id!=="string"||have.has(e.id)||!/^[A-Za-z0-9_.~:@+-]{1,120}$/.test(e.id))continue;
-     const row={id:e.id,title:String(e.title||"").slice(0,500),body:String(e.body||"").slice(0,100000),mood:typeof e.mood==="string"?e.mood:"",created:+e.created||Date.now()};
+     const row={id:e.id,title:String(e.title||"").slice(0,500),body:String(e.body||"").slice(0,100000),mood:typeof e.mood==="string"?e.mood:"",created:+e.created||Date.now()};if(e.mn&&/^#[0-9a-f]{6}$/i.test(e.mc||"")){row.mn=String(e.mn).slice(0,24);row.mc=e.mc;if(learnMood(row)){saveMoods();drawMoods()}}
      try{await put(row);n++}catch(err){m.textContent="Nhập được "+n+" lá, dừng vì lỗi lưu";return}}
    m.textContent=n?"Đã nhập "+n+" lá thư":"Không có thư mới";$("#bIn").value=""});}
 
@@ -1343,7 +1380,7 @@ const cloud={u:null,db:null,auth:null,unsub:null,loading:null};
 const CK="nhatky.cloud",FBV="https://www.gstatic.com/firebasejs/10.12.2/";
 const syncTxt=t=>{const e=$("#syncTxt");if(e)e.textContent=t};
 function cloudDoc(id){return cloud.db.collection("users").doc(cloud.u.uid).collection("letters").doc(id)}
-function cloudPut(r){if(!cloud.u)return;cloudDoc(r.id).set({title:r.title||"",body:r.body||"",mood:r.mood||"",created:r.created,updated:r.updated||Date.now(),deleted:false}).catch(()=>syncTxt("Chưa đồng bộ được, có mạng lại sẽ tự gửi."))}
+function cloudPut(r){if(!cloud.u)return;cloudDoc(r.id).set(Object.assign({title:r.title||"",body:r.body||"",mood:r.mood||"",created:r.created,updated:r.updated||Date.now(),deleted:false},r.mn&&r.mc?{mn:String(r.mn).slice(0,24),mc:r.mc}:{})).catch(()=>syncTxt("Chưa đồng bộ được, có mạng lại sẽ tự gửi."))}
 function cloudDel(id){if(!cloud.u)return;cloudDoc(id).set({deleted:true,updated:Date.now()},{merge:true}).catch(()=>{})}
 const loadJs=src=>new Promise((ok,no)=>{const sc=document.createElement("script");sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
 function loadFB(){if(cloud.loading)return cloud.loading;cloud.loading=(async()=>{
@@ -1357,12 +1394,16 @@ function loadFB(){if(cloud.loading)return cloud.loading;cloud.loading=(async()=>
 function syncUI(){const b=$("#syncBtn"),cb=$("#cloudBtn");if(cb){cb.classList.toggle("on",!!cloud.u);cb.title=cloud.u?"Đang đồng bộ với "+(cloud.u.email||""):"Đồng bộ giữa các máy"}if(!b)return;
   if(cloud.u){syncTxt("Đang đồng bộ với "+(cloud.u.email||"tài khoản Google")+".");b.textContent="Đăng xuất"}
   else{syncTxt("Đồng bộ giữa các máy: đăng nhập Google một lần trên mỗi máy.");b.textContent="Đăng nhập Google để đồng bộ"}}
+function cloudMoods(){if(!cloud.u)return;cloudDoc("_moods").set({kind:"moods",list:CUSTOM.slice(0,200),updated:Date.now(),deleted:false}).catch(()=>{})}
+function mergeMoods(list){if(!Array.isArray(list))return;let ch=false;for(const r of list){if(!r||!/^c_[a-z0-9]{3,20}$/.test(r.k)||!/^#[0-9a-f]{6}$/i.test(r.c))continue;const l=CUSTOM.find(m=>m.k===r.k);
+    if(!l){CUSTOM.push({k:r.k,n:String(r.n||"").slice(0,24),c:r.c,u:r.u||0,del:!!r.del});ch=true}else if((r.u||0)>(l.u||0)){Object.assign(l,{n:String(r.n||"").slice(0,24),c:r.c,u:r.u,del:!!r.del});ch=true}}
+  if(ch){saveMoods(false);drawMoods();renderAll()}return ch}
 function startSync(){let first=true;const col=cloud.db.collection("users").doc(cloud.u.uid).collection("letters");
-  cloud.unsub=col.onSnapshot(snap=>{const remote=new Map();snap.forEach(d=>remote.set(d.id,d.data()));let changed=false;
+  cloud.unsub=col.onSnapshot(snap=>{const remote=new Map();snap.forEach(d=>{if(d.id==="_moods"){mergeMoods((d.data()||{}).list);return}remote.set(d.id,d.data())});let changed=false;
     for(const [id,r] of remote){const i=entries.findIndex(x=>x.id===id),l=i<0?null:entries[i],lu=l?(l.updated||l.created||0):0;
       if(r.deleted){if(l&&lu<=r.updated){entries.splice(i,1);changed=true}}
-      else if(!l||(r.updated||0)>lu){const row={id,title:r.title||"",body:r.body||"",mood:r.mood||"",created:r.created||Date.now(),updated:r.updated||Date.now()};if(l)entries[i]=row;else entries.push(row);changed=true}}
-    if(first){first=false;for(const l of entries){const r=remote.get(l.id);if(!r||(!r.deleted&&(l.updated||l.created||0)>(r.updated||0)))cloudPut(l)}}
+      else if(!l||(r.updated||0)>lu){const row={id,title:r.title||"",body:r.body||"",mood:r.mood||"",created:r.created||Date.now(),updated:r.updated||Date.now()};if(r.mn&&/^#[0-9a-f]{6}$/i.test(r.mc||"")){row.mn=String(r.mn).slice(0,24);row.mc=r.mc}if(l)entries[i]=row;else entries.push(row);changed=true}}
+    if(first){first=false;cloudMoods();for(const l of entries){const r=remote.get(l.id);if(!r||(!r.deleted&&(l.updated||l.created||0)>(r.updated||0)))cloudPut(l)}}
     if(changed){sortE();lsSet(LS,entries);renderAll()}
     syncTxt("Đang đồng bộ với "+(cloud.u.email||"tài khoản Google")+(snap.metadata.fromCache?" (đang chờ mạng)":"")+".")
   },e=>syncTxt("Đồng bộ bị dừng: "+(e.code||e.message)))}
@@ -1379,13 +1420,13 @@ try{if(localStorage.getItem(CK)==="1")loadFB().catch(()=>{})}catch(e){}
 $("#cloudBtn").addEventListener("click",ev=>{ev.stopPropagation();openShelf();setTimeout(()=>{$("#sync").scrollIntoView({block:"center",behavior:reduce?"auto":"smooth"});$("#syncBtn").focus({preventScroll:true})},250)});
 
 /* ---- khởi động ---- */
-function startLocal(msg){mode="local";entries=lsGet(LS,[]);sortE();loaded=true;$("#note").textContent=msg;renderAll()}
+function startLocal(msg){mode="local";entries=lsGet(LS,[]);sortE();if(entries.map(learnMood).some(Boolean)){saveMoods(false);drawMoods()}loaded=true;$("#note").textContent=msg;renderAll()}
 setDraftUI();renderSea();
 setTimeout(()=>{if(!loaded&&!(window.claude&&window.claude.use))startLocal("Thư được lưu ngay trong máy này.")},4000);
 (async()=>{
   try{
     const use=window.claude&&window.claude.use;
-    if(!use){startLocal("Thư được lưu ngay trong máy này. Nhớ thỉnh thoảng sao lưu. (bản 14)");try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}return}
+    if(!use){startLocal("Thư được lưu ngay trong máy này. Nhớ thỉnh thoảng sao lưu. (bản 15)");try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}return}
     const [db,user]=await Promise.all([use("db"),use("user")]);
     const uid=user?await user.id():null;
     if(!db||!uid){startLocal("Đăng nhập để giữ thư lâu dài; hiện chỉ lưu trên trình duyệt này.");return}
