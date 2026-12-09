@@ -267,7 +267,7 @@ animation:rip 2.6s cubic-bezier(.25,.6,.35,1) forwards}.rip.b{animation-delay:.4
 
 <script>
 /* hiện lỗi ra màn hình để dễ báo lại */
-(function(){const show=m=>{let d=document.getElementById("errBox");if(!d){d=document.createElement("div");d.id="errBox";d.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:99;padding:8px 12px;border-radius:10px;background:rgba(120,20,30,.9);color:#fff;font:13px/1.4 system-ui;pointer-events:none";(document.body||document.documentElement).appendChild(d)}d.textContent="Lỗi (bản 26): "+m};
+(function(){const show=m=>{let d=document.getElementById("errBox");if(!d){d=document.createElement("div");d.id="errBox";d.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:99;padding:8px 12px;border-radius:10px;background:rgba(120,20,30,.9);color:#fff;font:13px/1.4 system-ui;pointer-events:none";(document.body||document.documentElement).appendChild(d)}d.textContent="Lỗi (bản 27): "+m};
  addEventListener("error",e=>show((e.message||"?")+" @"+(e.lineno||"?")));addEventListener("unhandledrejection",e=>show(String(e.reason&&e.reason.message||e.reason)))})();
 </script>
 <script>
@@ -1143,17 +1143,21 @@ function init3D(){
       "gl_FragColor=linearToOutputTexel(vec4(pow(c,vec3(2.2))*a*"+alpha+",1.));}";
     const mk=(core,edge,alpha)=>new T.ShaderMaterial({uniforms:MU,vertexShader:irVert,fragmentShader:irFrag(core,edge,alpha),transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,fog:false});
     const mMat=mk(".32","1.1","1.");const veilMat=mk(".12",".9",".75");const hairMat=mk(".55","1.","1.");
-    const NS=90,NR=16,LEN=4.8,prof=u=>{const k=[[0,.05],[.025,.115],[.06,.15],[.09,.155],[.13,.12],[.18,.095],[.24,.14],[.29,.155],[.36,.14],[.48,.115],[.62,.09],[.76,.065],[.88,.045],[.96,.03],[1,.018]];
+    const NS=90,NR=16,LEN=5.2,prof=u=>{const k=[[0,.05],[.025,.115],[.06,.15],[.09,.155],[.13,.12],[.18,.095],[.24,.15],[.29,.175],[.36,.17],[.48,.15],[.62,.12],[.76,.09],[.88,.065],[.96,.045],[1,.03]];
       for(let i=1;i<k.length;i++)if(u<=k[i][0]){const a=k[i-1],b=k[i],v=(u-a[0])/(b[0]-a[0]),e=v*v*(3-2*v);return a[1]+(b[1]-a[1])*e}return .02};
     const tube=(pathFn,radFn,ns,nr,flat)=>{const P=[],I=[];for(let i=0;i<=ns;i++){const u=i/ns,c=pathFn(u),r=radFn(u);for(let j=0;j<nr;j++){const a=j/nr*6.2832;P.push(c[0]+Math.cos(a)*r,c[1]+Math.sin(a)*r*(flat||1),c[2])}}
       for(let i=0;i<ns;i++)for(let j=0;j<nr;j++){const a=i*nr+j,b=i*nr+(j+1)%nr,c2=a+nr,d=b+nr;I.push(a,c2,b,b,c2,d)}
       const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return g};
     const body=tube(u=>[0,0,-u*LEN],prof,NS,NR,.85);
     const head=new T.SphereGeometry(.15,18,14);head.scale(.85,1,1.15);head.translate(0,.03,.2);
-    const arm=s=>tube(u=>[s*.1+s*u*.05,.08+u*.12+Math.sin(u*3)*.03,.05+u*.95],u=>.035*(1-u*.45),20,8);
+    const armPath=(s,u)=>{const P=[[.12,.06,.02],[.24,.02,.1],[.33,-.02,.2],[.4,-.04,.32],[.45,-.05,.44],[.48,-.06,.54],[.5,-.065,.62]];const f=u*(P.length-1),i=Math.min(P.length-2,Math.floor(f)),v=f-i,a=P[i],b=P[i+1];
+      return[s*(a[0]+(b[0]-a[0])*v),a[1]+(b[1]-a[1])*v,a[2]+(b[2]-a[2])*v]};
+    const armRad=u=>u<.12?.052-.06*u:u<.42?.045-.025*(u-.12):u<.72?.037-.03*(u-.42):u<.8?.028:u<.94?.034:.034-(u-.94)*.4;
+    const arm=s=>{const g=tube(u=>armPath(s,u),armRad,40,10);const p=g.attributes.position,uu=new Float32Array(p.count);for(let i=0;i<p.count;i++)uu[i]=Math.floor(i/10)/40;g.userData={u:uu};
+      for(let i=0;i<p.count;i++){if(uu[i]>.78){const c=armPath(s,uu[i]);p.setY(i,c[1]+(p.getY(i)-c[1])*.45)}}g.computeVertexNormals();return g};
     const flukeG=(()=>{const sh=new T.Shape();sh.moveTo(0,0);sh.bezierCurveTo(.25,-.1,.55,-.18,.62,-.05);sh.bezierCurveTo(.5,-.02,.35,.02,.22,.12);sh.bezierCurveTo(.12,.2,.04,.18,0,.08);
       sh.bezierCurveTo(-.04,.18,-.12,.2,-.22,.12);sh.bezierCurveTo(-.35,.02,-.5,-.02,-.62,-.05);sh.bezierCurveTo(-.55,-.18,-.25,-.1,0,0);
-      const g=new T.ShapeGeometry(sh,16);g.rotateX(Math.PI/2);g.scale(1.9,1,2.6);g.translate(0,0,-LEN+.05);return g})();
+      const g=new T.ShapeGeometry(sh,16);g.rotateX(Math.PI/2);g.scale(2.6,1,3.4);g.translate(0,0,-LEN+.08);return g})();
     /* tóc dày phủ kín đầu: mũ tóc bao đỉnh và gáy, 60 lọn mọc khắp da đầu bay ra sau, thêm vài lọn rủ hai bên má */
     const hairG=(()=>{const P=[],I=[];let base=0;
       const strand=(rx,ry,rz,dirx,diry,len,w0,ph,N)=>{for(let i=0;i<=N;i++){const u=i/N,w=w0*(1-u*.8)+.006,x=rx+dirx*u*len*.35+Math.sin(u*4.5+ph)*.2*u,y=ry+diry*u*len*.25+Math.cos(u*3.7+ph)*.18*u,z=rz-u*len;
@@ -1170,27 +1174,53 @@ function init3D(){
         P.push(x-w*.15,y-w,z,x+w*.15,y+w,z)}
       for(let i=0;i<N;i++){const a=base+i*2;I.push(a,a+2,a+1,a+1,a+2,a+3)}base+=(N+1)*2}
       const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return g})();
-    const parts=[[body,mMat],[head,mMat],[arm(1),mMat,1],[arm(-1),mMat,-1],[flukeG,veilMat],[hairG,hairMat],[capG,hairMat],[veilG,veilMat]].map(([g,mt,side])=>{const m=new T.Mesh(g,mt);m.userData.arm=side||0;m.userData.base=Float32Array.from(g.attributes.position.array);m.userData.hair=g===hairG;m.userData.veil=g===veilG;return m});
+    const parts=[[body,mMat],[head,mMat],[arm(1),mMat,1],[arm(-1),mMat,-1],[flukeG,veilMat],[capG,hairMat],[veilG,veilMat]].map(([g,mt,side])=>{const m=new T.Mesh(g,mt);m.userData.arm=side||0;m.userData.base=Float32Array.from(g.attributes.position.array);m.userData.hair=g===hairG;m.userData.veil=g===veilG;return m});
     const MM=new T.Group();parts.forEach(p=>MM.add(p));
     const halo=new T.Sprite(new T.SpriteMaterial({map:softTex,color:0xf0d8ff,transparent:true,opacity:.45,blending:T.AdditiveBlending,depthWrite:false,fog:false}));halo.scale.set(3.2,3.2,1);halo.position.set(0,.1,-.6);MM.add(halo);
     const mLight=new T.PointLight(0xe8d4ff,0,16,1.6);mLight.position.set(0,.3,-.8);MM.add(mLight);
     const SPN=60,spP=new Float32Array(SPN*3),spC=new Float32Array(SPN*3),spL=new Float32Array(SPN);const spG=new T.BufferGeometry();spG.setAttribute("position",new T.BufferAttribute(spP,3));spG.setAttribute("color",new T.BufferAttribute(spC,3));
     const spark=new T.Points(spG,new T.PointsMaterial({map:glowTex,size:.18,vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false}));spark.frustumCulled=false;scene.add(spark);let spI=0;
     MM.visible=false;MM.scale.setScalar(1.7);scene.add(MM);
+    /* tóc mô phỏng: mỗi lọn là chuỗi điểm không trọng lực, có cản nước, bám theo chân tóc ở đỉnh đầu; tự trôi theo dòng và bay trễ khi nàng bơi, rẽ, xoay */
+    const HS=44,HP=16,hp=[],hv=[],hroot=[],hlen=[],hph=[];
+    for(let s2=0;s2<HS;s2++){const th=Math.random()*6.2832,rr=Math.sqrt(Math.random())*.09;hroot.push(new T.Vector3(Math.cos(th)*rr,.17+Math.sin(th)*rr*.4,.16+Math.sin(th)*rr*.8-.04));
+      hlen.push((2.6+Math.random()*2.2)/HP);hph.push(Math.random()*6.28);const a=[],v=[];for(let k2=0;k2<HP;k2++){a.push(new T.Vector3());v.push(new T.Vector3())}hp.push(a);hv.push(v)}
+    const hairPos=new Float32Array(HS*HP*2*3),hairIdx=[];for(let s2=0;s2<HS;s2++)for(let k2=0;k2<HP-1;k2++){const a=(s2*HP+k2)*2;hairIdx.push(a,a+2,a+1,a+1,a+2,a+3)}
+    const hairGeo=new T.BufferGeometry();hairGeo.setAttribute("position",new T.BufferAttribute(hairPos,3));hairGeo.setIndex(hairIdx);
+    const hairNrm=new Float32Array(hairPos.length);hairGeo.setAttribute("normal",new T.BufferAttribute(hairNrm,3));
+    const hairMesh=new T.Mesh(hairGeo,hairMat);hairMesh.frustumCulled=false;hairMesh.visible=false;scene.add(hairMesh);let hairInit=false;
+    const tmpV=new T.Vector3(),back=new T.Vector3(),up=new T.Vector3(),camV=new T.Vector3();
+    const simHair=(t,dt)=>{MM.updateMatrixWorld();const sc=MM.scale.x;back.set(0,0,-1).transformDirection(MM.matrixWorld);up.set(0,1,0).transformDirection(MM.matrixWorld);
+      for(let s2=0;s2<HS;s2++){const P=hp[s2],V=hv[s2],seg=hlen[s2]*sc,root=tmpV.copy(hroot[s2]).applyMatrix4(MM.matrixWorld);
+        if(!hairInit)for(let k2=0;k2<HP;k2++){P[k2].copy(root).addScaledVector(back,seg*k2).addScaledVector(up,seg*k2*.15);V[k2].set(0,0,0)}
+        P[0].copy(root);
+        for(let k2=1;k2<HP;k2++){const p=P[k2],v=V[k2],f=k2/HP;
+          v.multiplyScalar(Math.pow(.12,dt));/* cản nước */
+          v.addScaledVector(back,.9*dt);v.addScaledVector(up,.25*dt);/* xu hướng xoè ra sau, hơi bồng lên */
+          v.x+=Math.sin(t*.7+hph[s2]+f*3)*.9*dt*f;v.y+=Math.cos(t*.55+hph[s2]*1.3+f*2.6)*.8*dt*f;v.z+=Math.sin(t*.6+hph[s2]*.7+f*2.2)*.7*dt*f;/* dòng nước lững lờ */
+          p.addScaledVector(v,dt*3)}
+        for(let it=0;it<2;it++)for(let k2=1;k2<HP;k2++){const a=P[k2-1],p=P[k2];tmpV.subVectors(p,a);const l=tmpV.length()||1e-4;p.copy(a).addScaledVector(tmpV,seg/l)}}
+      hairInit=true;camV.copy(cam.position);let o=0;
+      for(let s2=0;s2<HS;s2++){const P=hp[s2];for(let k2=0;k2<HP;k2++){const p=P[k2],q=P[Math.min(HP-1,k2+1)],r=P[Math.max(0,k2-1)];tmpV.subVectors(q,r);
+          const side=new T.Vector3().crossVectors(tmpV,new T.Vector3().subVectors(camV,p)).normalize(),w=(.07*(1-k2/HP*.85)+.012)*sc;
+          hairPos[o]=p.x-side.x*w;hairPos[o+1]=p.y-side.y*w;hairPos[o+2]=p.z-side.z*w;hairPos[o+3]=p.x+side.x*w;hairPos[o+4]=p.y+side.y*w;hairPos[o+5]=p.z+side.z*w;
+          const n=new T.Vector3().subVectors(camV,p).normalize();hairNrm[o]=hairNrm[o+3]=n.x;hairNrm[o+1]=hairNrm[o+4]=n.y;hairNrm[o+2]=hairNrm[o+5]=n.z;o+=6}}
+      hairGeo.attributes.position.needsUpdate=true;hairGeo.attributes.normal.needsUpdate=true};
     /* uốn sóng: sóng chạy từ vai về đuôi, đuôi đập mạnh hơn; tóc trễ nhịp và bay nhiều hơn */
     const bend=(t)=>{for(const m of parts){const pa=m.geometry.attributes.position,a=pa.array,b=m.userData.base;
-      for(let i=0;i<a.length;i+=3){const z=b[i+2],u=Math.max(0,Math.min(1.25,-z/LEN)),amp=(.07+.55*Math.pow(u,1.3))*mCalm;
-        let dy=Math.sin(t*1.5-u*3.4)*amp+mArch*Math.sin(Math.PI*Math.min(u,1))*1.1,dx=Math.sin(t*.7-u*2.4)*.16*u+mSide*Math.sin(Math.PI*Math.min(u,1))*.9;
-        if(m.userData.arm){/* tay bơi: quạt từ phía trước sang hai bên rồi thu về, như bơi ếch chậm */
-          const sd=m.userData.arm,ph=t*1.1,sw=.5+.5*Math.sin(ph),phi=sd*(.15+1.25*sw),lift=Math.sin(ph+1.2)*.35;
-          const sx=sd*.1,sy=.08,sz=.05,qz=b[i+2]-sz,dd=Math.max(0,Math.min(1,qz)),qx=b[i]-sx+sd*Math.sin(ph-dd*2.6)*.3*dd*dd+sd*.12*dd*dd,qy=b[i+1]-sy+Math.sin(ph*1.3-dd*2.2)*.2*dd*dd,c=Math.cos(phi),sn=Math.sin(phi),c2=Math.cos(lift),s2=Math.sin(lift);
-          const rx=qx*c+qz*sn,rz=-qx*sn+qz*c,ry=qy*c2+rz*s2,rz2=-qy*s2+rz*c2;
-          a[i]=sx+rx+dx;a[i+1]=sy+ry+dy;a[i+2]=sz+rz2;continue}
+      for(let i=0;i<a.length;i+=3){const z=b[i+2],u=Math.max(0,Math.min(1.25,-z/LEN)),amp=(.05+.62*Math.pow(u,1.35))*mCalm;
+        let dy=Math.sin(t*1.1-u*3.0)*amp+mArch*Math.sin(Math.PI*Math.min(u,1))*1.1,dx=Math.sin(t*.55-u*2.2)*.14*u+mSide*Math.sin(Math.PI*Math.min(u,1))*.9;
+        if(m.userData.arm){/* tay: quạt mềm như mái chèo lụa, lệch nhịp với thân; cong dần từ vai qua khuỷu tới đầu ngón */
+          const sd=m.userData.arm,uu=m.geometry.userData.u[i/3],ph=t*1.1+.9,sw=.5+.5*Math.sin(ph),sx=sd*.12,sy=.06,sz=.02;
+          let qx=b[i]-sx,qy=b[i+1]-sy,qz=b[i+2]-sz;
+          const yaw=sd*(-.35+.9*sw)+sd*Math.sin(ph-uu*2.4)*.35*uu,pitch=Math.sin(ph+1.1)*.35+Math.sin(ph-uu*2.2)*.3*uu*uu-mCalmArm;
+          const c=Math.cos(yaw),sn=Math.sin(yaw);let rx=qx*c+qz*sn,rz=-qx*sn+qz*c;const c2=Math.cos(pitch),s2=Math.sin(pitch);const ry=qy*c2-rz*s2;rz=qy*s2+rz*c2;
+          a[i]=sx+rx+dx*.3;a[i+1]=sy+ry+dy*.3;a[i+2]=sz+rz;continue}
         if(m.userData.veil){const h=Math.max(0,-z-1.1);dy+=Math.sin(t*1.4-h*1.9)*.22*h*.6;dx+=Math.sin(t*.9-h*1.5)*.2*h*.5}
         if(m.userData.hair){const h=Math.max(0,.2-z);dy=Math.sin(t*1.7-.4)*.04+Math.sin(t*1.3-h*2.4)*.16*h;dx=Math.sin(t*.9-h*1.8)*.18*h}
         a[i]=b[i]+dx;a[i+1]=b[i+1]+dy;a[i+2]=b[i+2]}
       pa.needsUpdate=true}};
-    let mArch=0,mSide=0,mCalm=1;const ST={next:clock()+12+Math.random()*8,on:false,sing:0};
+    let mArch=0,mSide=0,mCalm=1,mCalmArm=0;const ST={next:clock()+12+Math.random()*8,on:false,sing:0};
     updMermaid=(t,dt)=>{const now=clock();
       for(let i=0;i<SPN;i++){if(spL[i]>0){spL[i]-=dt;spP[i*3+1]+=dt*.25;const f=Math.max(0,spL[i]/1.6);spC[i*3]*=.985;spC[i*3+1]*=.985;spC[i*3+2]*=.985;if(spL[i]<=0){spC[i*3]=spC[i*3+1]=spC[i*3+2]=0}}}spG.attributes.position.needsUpdate=true;spG.attributes.color.needsUpdate=true;
       if(!ST.on){if(now<ST.next||reduce)return;const a=Math.random()*6.28;ST.on=true;ST.t0=now;ST.dur=70+Math.random()*25;ST.leave=0;ST.sit=0;ST.wantSit=Math.random()<.6;
@@ -1198,17 +1228,17 @@ function init3D(){
         ST.act=null;ST.na=now+6;ST.bank=0;ST.spd=2.4;MM.visible=true;ST.sing=now+3}
       const k=(now-ST.t0)/ST.dur;
       /* ngồi trên tàu đắm để hát */
-      if(ST.sit){const q=now-ST.sit;mCalm+=(.35-mCalm)*Math.min(1,dt*2);mArch+=(.5-mArch)*Math.min(1,dt*1.5);mSide+=(0-mSide)*Math.min(1,dt*2);
+      if(ST.sit){const q=now-ST.sit;mCalmArm+=(.5-mCalmArm)*Math.min(1,dt);mCalm+=(.35-mCalm)*Math.min(1,dt*2);mArch+=(.5-mArch)*Math.min(1,dt*1.5);mSide+=(0-mSide)*Math.min(1,dt*2);
         ST.pos.lerp(shipSeat,Math.min(1,dt*1.5));MM.position.copy(ST.pos);MM.rotation.set(-1.05+Math.sin(now*.6)*.05,shipYaw+1.2,Math.sin(now*.4)*.08);
         if(q>ST.sitDur){ST.sit=0;ST.dir.set(0,1,0).add(new T.Vector3(rnd(-1,1),0,rnd(-1,1))).normalize();ST.tgt.set(rnd(-10,10),rnd(2,7),rnd(-10,10));ST.nt=now+8}}
-      else{mCalm+=(1-mCalm)*Math.min(1,dt*2);
+      else{mCalm+=(1-mCalm)*Math.min(1,dt*2);mCalmArm+=(0-mCalmArm)*Math.min(1,dt);
       /* bơi lang thang khắp biển, có lúc ngoi lên sát mặt nước */
       if(k<.86&&(now>ST.nt||ST.pos.distanceTo(ST.tgt)<2.5)){
         if(ST.wantSit&&shipSeat&&k>.15&&!ST.sat){ST.tgt.copy(shipSeat);ST.goSit=1}
         else if(Math.random()<.22)ST.tgt.set(rnd(-10,10),9.3,rnd(-10,10));else ST.tgt.set(rnd(-18,18),rnd(-5,7),rnd(-18,18));ST.nt=now+8+Math.random()*7}
       if(ST.goSit&&ST.pos.distanceTo(shipSeat)<2){ST.goSit=0;ST.sat=1;ST.sit=now;ST.sitDur=16+Math.random()*8;ST.sing=now+.5}
       if(k>=.86&&!ST.leave){ST.leave=1;ST.goSit=0;const a=Math.atan2(ST.pos.z,ST.pos.x);ST.tgt.set(Math.cos(a)*48,rnd(0,5),Math.sin(a)*48);ST.nt=now+999}
-      const want=ST.tgt.clone().sub(ST.pos).normalize(),old=ST.dir.clone();ST.dir.lerp(want,Math.min(1,dt*.75)).normalize();
+      const want=ST.tgt.clone().sub(ST.pos).normalize(),old=ST.dir.clone();ST.dir.lerp(want,Math.min(1,dt*.45)).normalize();
       const turn=old.clone().cross(ST.dir).y/Math.max(dt,1e-3);ST.bank+=(Math.max(-.8,Math.min(.8,-turn*1.4))-ST.bank)*Math.min(1,dt*2);
       /* động tác: uốn cong, uốn nghiêng, xoay vòng, tăng tốc */
       if(!ST.act&&now>ST.na&&!ST.goSit){const L=["cong","nghieng","xoay","nhanh","cong","xoay"];ST.act={k:L[Math.floor(Math.random()*L.length)],t0:now,dur:3+Math.random()*3}}
@@ -1217,10 +1247,10 @@ function init3D(){
         if(ST.act.k==="cong")arch=Math.sin(q*6.2832)*.55*e;else if(ST.act.k==="nghieng")side=Math.sin(q*6.2832*1.5)*.6*e;else if(ST.act.k==="xoay")roll=sk*6.2832;else spd=2.4+2.2*e}}
       mArch+=(arch-mArch)*Math.min(1,dt*3);mSide+=(side-mSide)*Math.min(1,dt*3);ST.spd+=(spd-ST.spd)*Math.min(1,dt*2);
       ST.pos.addScaledVector(ST.dir,ST.spd*dt);if(ST.pos.y>9.4)ST.pos.y=9.4;if(ST.pos.y<FLOOR+2)ST.pos.y=FLOOR+2;
-      if(ST.leave&&Math.hypot(ST.pos.x,ST.pos.z)>42){ST.on=false;ST.leave=0;ST.sat=0;MM.visible=false;ST.next=now+80+Math.random()*90;return}
+      if(ST.leave&&Math.hypot(ST.pos.x,ST.pos.z)>42){ST.on=false;ST.leave=0;ST.sat=0;MM.visible=false;hairMesh.visible=false;hairInit=false;ST.next=now+80+Math.random()*90;return}
       MM.position.copy(ST.pos);MM.lookAt(ST.pos.clone().add(ST.dir));MM.rotateZ(ST.bank+roll);MM.rotateX(-mArch*.35)}
       const p=ST.pos;
-      MU.a.value=Math.min(1,(now-ST.t0)/4,ST.leave?Math.max(0,(42-Math.hypot(ST.pos.x,ST.pos.z))/8):1);bend(now);mLight.intensity=1.6*MU.a.value;halo.material.opacity=.4*MU.a.value*(.85+.15*Math.sin(now*2));
+      MU.a.value=Math.min(1,(now-ST.t0)/4,ST.leave?Math.max(0,(42-Math.hypot(ST.pos.x,ST.pos.z))/8):1);hairMesh.visible=true;simHair(now,Math.min(.05,dt));bend(now);mLight.intensity=1.6*MU.a.value;halo.material.opacity=.4*MU.a.value*(.85+.15*Math.sin(now*2));
       /* hạt sáng cầu vồng rơi lại phía sau */
       if(Math.random()<.6){const i=spI=(spI+1)%SPN,w=new T.Vector3(rnd(-.5,.5),rnd(-.3,.3),rnd(-2.5,-.3)).applyMatrix4(MM.matrixWorld);spP[i*3]=w.x;spP[i*3+1]=w.y;spP[i*3+2]=w.z;spL[i]=1.6;
         const h=Math.random();const col=new T.Color().setHSL(h,.8,.75);spC[i*3]=col.r;spC[i*3+1]=col.g;spC[i*3+2]=col.b}
@@ -1559,7 +1589,7 @@ setTimeout(()=>{if(!loaded&&!(window.claude&&window.claude.use))startLocal("Thư
 (async()=>{
   try{
     const use=window.claude&&window.claude.use;
-    if(!use){startLocal("Thư được lưu ngay trong máy này. Nhớ thỉnh thoảng sao lưu. (bản 26)");try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}return}
+    if(!use){startLocal("Thư được lưu ngay trong máy này. Nhớ thỉnh thoảng sao lưu. (bản 27)");try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}return}
     const [db,user]=await Promise.all([use("db"),use("user")]);
     const uid=user?await user.id():null;
     if(!db||!uid){startLocal("Đăng nhập để giữ thư lâu dài; hiện chỉ lưu trên trình duyệt này.");return}
