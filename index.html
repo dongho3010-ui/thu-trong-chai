@@ -267,7 +267,7 @@ animation:rip 2.6s cubic-bezier(.25,.6,.35,1) forwards}.rip.b{animation-delay:.4
 
 <script>
 /* hiện lỗi ra màn hình để dễ báo lại */
-(function(){const show=m=>{let d=document.getElementById("errBox");if(!d){d=document.createElement("div");d.id="errBox";d.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:99;padding:8px 12px;border-radius:10px;background:rgba(120,20,30,.9);color:#fff;font:13px/1.4 system-ui;pointer-events:none";(document.body||document.documentElement).appendChild(d)}d.textContent="Lỗi (bản 16): "+m};
+(function(){const show=m=>{let d=document.getElementById("errBox");if(!d){d=document.createElement("div");d.id="errBox";d.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:99;padding:8px 12px;border-radius:10px;background:rgba(120,20,30,.9);color:#fff;font:13px/1.4 system-ui;pointer-events:none";(document.body||document.documentElement).appendChild(d)}d.textContent="Lỗi (bản 18): "+m};
  addEventListener("error",e=>show((e.message||"?")+" @"+(e.lineno||"?")));addEventListener("unhandledrejection",e=>show(String(e.reason&&e.reason.message||e.reason)))})();
 </script>
 <script>
@@ -334,6 +334,13 @@ let MOODS=[];const rebuildMoods=()=>{MOODS=BASEM.concat(CUSTOM.filter(m=>!m.del)
 const saveMoods=(sync=true)=>{try{localStorage.setItem(MK,JSON.stringify(CUSTOM))}catch(e){}rebuildMoods();if(sync&&typeof cloudMoods==="function")cloudMoods()};
 /* thư tự mang theo tên + màu cảm xúc riêng, để máy khác hoặc khi nhập vẫn hiện đúng */
 const learnMood=e=>{if(!e||!e.mood||!/^c_/.test(e.mood)||!e.mn||!/^#[0-9a-f]{6}$/i.test(e.mc||""))return false;if(CUSTOM.some(m=>m.k===e.mood))return false;CUSTOM.push({k:e.mood,n:String(e.mn).slice(0,24),c:e.mc,u:Date.now()});return true};
+/* màu phát sáng của chai: giữ sắc màu nhưng nâng độ sáng, để màu đen/xanh đậm vẫn toả sáng rõ */
+const glowHex=h=>{const n=parseInt(String(h).slice(1),16);if(isNaN(n))return h;let r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let H=0,S=0,L=(mx+mn)/2;
+  if(mx!==mn){const d=mx-mn;S=L>.5?d/(2-mx-mn):d/(mx+mn);H=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;H/=6}
+  if(L>=.45)return h;L=.58+L*.3;if(S<.12){S=.22;H=.6}else S=Math.max(S,.45);
+  const q=L<.5?L*(1+S):L+S-L*S,p=2*L-q,f=t=>{t=(t+1)%1;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p};
+  return"#"+[f(H+1/3),f(H),f(H-1/3)].map(v=>Math.round(v*255).toString(16).padStart(2,"0")).join("")};
+const mglow=k=>glowHex(mcol(k));
 const DEF="#ffd27a";const mfind=k=>MOODS.find(x=>x[0]===k);
 const mcol=k=>{const m=mfind(k);if(m)return m[2];const e=entries.find(x=>x.mood===k&&x.mc);return e?e.mc:DEF};
 const mname=k=>{const m=mfind(k);if(m)return m[1];const e=entries.find(x=>x.mood===k&&x.mn);return e?e.mn:""};
@@ -374,7 +381,7 @@ function renderSea(){
       el.innerHTML=`<svg viewBox="0 0 40 90" style="--r:${p.r}deg;animation-delay:${p.delay}s"><use href="#bottle"/></svg><i style="left:-30%;top:20%;animation-delay:${p.delay}s"></i><i style="left:110%;top:55%;animation-delay:${p.delay*.6}s"></i><i style="left:40%;top:-15%;animation-delay:${p.delay*.3}s"></i>`;
       $("#bottles").appendChild(el);els.set(e.id,el);
       if(e.id===justDropped){justDropped=null;dropAnim(el,p)}}
-    if(el.dataset.m!==(e.mood||"")){el.dataset.m=e.mood||"";el.style.setProperty("--c",mcol(e.mood))}
+    if(el.dataset.m!==(e.mood||"")){el.dataset.m=e.mood||"";el.style.setProperty("--c",mglow(e.mood))}
     el.title=label+(e.mood?" ("+mname(e.mood)+")":"");el.setAttribute("aria-label",el.title);
   }}
   $("#n").textContent=loaded?entries.length:"…";$("#lstN").textContent=loaded&&entries.length?" · "+entries.length:"";
@@ -411,7 +418,7 @@ function renderList(){
   for(const e of rows){const d=new Date(e.created),m="Tháng "+(d.getMonth()+1)+", "+d.getFullYear();
     if(m!==last){h+=`<div class="mon">${m}</div>`;last=m}
     const first=(e.body||"").trim().split("\n")[0];
-    h+=`<button class="item" data-id="${esc(e.id)}" title="Vớt chai này lên để đọc"><svg viewBox="0 0 40 90" aria-hidden="true" style="filter:drop-shadow(0 0 5px ${mcol(e.mood)})"><use href="#bottle"/></svg><span class="it">${esc(e.title||"Một lá thư chưa đặt tên")}</span><span class="dt">${fmtShort(e.created)}</span></button>`}
+    h+=`<button class="item" data-id="${esc(e.id)}" title="Vớt chai này lên để đọc"><svg viewBox="0 0 40 90" aria-hidden="true" style="filter:drop-shadow(0 0 5px ${mglow(e.mood)})"><use href="#bottle"/></svg><span class="it">${esc(e.title||"Một lá thư chưa đặt tên")}</span><span class="dt">${fmtShort(e.created)}</span></button>`}
   $("#list").innerHTML=h;
 }
 function renderAll(){renderSea();renderList();renderCal()}
@@ -442,7 +449,7 @@ function renderDay(map){const box=$("#cDay");if(!calSel){box.innerHTML="";return
   const [y,m,d]=calSel.split("-").map(Number),dt=new Date(y,m-1,d),list=(map.get(calSel)||[]).slice().sort((a,b)=>a.created-b.created);
   let h=`<h3 class="cdh">${esc(fmtFull(dt.getTime()))}</h3>`;
   if(!list.length)h+=`<div class="empty">Hôm ấy bạn chưa thả lá thư nào.</div>`;
-  else h+=`<div class="msum">${moodCount(list).map(([k,n])=>chip(k,n)).join("")}</div>`+list.map(e=>`<button class="item" data-id="${esc(e.id)}" title="Vớt chai này lên để đọc"><svg viewBox="0 0 40 90" aria-hidden="true" style="filter:drop-shadow(0 0 5px ${mcol(e.mood)})"><use href="#bottle"/></svg><span class="it">${esc(e.title||"Một lá thư chưa đặt tên")}</span><span class="dt">${fmtShort(e.created).split(" · ")[1]}</span></button>`).join("");
+  else h+=`<div class="msum">${moodCount(list).map(([k,n])=>chip(k,n)).join("")}</div>`+list.map(e=>`<button class="item" data-id="${esc(e.id)}" title="Vớt chai này lên để đọc"><svg viewBox="0 0 40 90" aria-hidden="true" style="filter:drop-shadow(0 0 5px ${mglow(e.mood)})"><use href="#bottle"/></svg><span class="it">${esc(e.title||"Một lá thư chưa đặt tên")}</span><span class="dt">${fmtShort(e.created).split(" · ")[1]}</span></button>`).join("");
   if(calSel===dkey(new Date()))h+=`<button class="btn" id="cWrite" style="margin-top:10px">Viết thư hôm nay</button>`;
   box.innerHTML=h}
 function openCal(){const n=new Date();calM=new Date(n.getFullYear(),n.getMonth(),1);calSel=dkey(n);$("#cal").classList.add("on");renderCal();$("#cClose").focus({preventScroll:true})}
@@ -704,7 +711,7 @@ function init3D(){
   const glassCache={},paperCache={};
   const glassFor=hex=>glassCache[hex]||(glassCache[hex]=(()=>{const m=glassMat.clone(),c=new T.Color(hex);m.color.copy(c).lerp(new T.Color(0xffffff),.15);m.emissive.copy(c);m.emissiveIntensity=.65;return m})());
   const paperFor=hex=>paperCache[hex]||(paperCache[hex]=(()=>{const m=paperMat.clone();m.emissive.copy(new T.Color(hex)).lerp(new T.Color(0xfff2d0),.2);return m})());
-  function colorBottle(b,mood){const hex=mcol(mood);b.mood=mood||"";const c=new T.Color(hex);b.halo.material.color.copy(c);b.aura.material.color.copy(c);
+  function colorBottle(b,mood){const hex=mglow(mood);b.mood=mood||"";const c=new T.Color(hex);b.halo.material.color.copy(c);b.aura.material.color.copy(c);
     b.sp.forEach(s=>s.material.color.copy(c).lerp(new T.Color(0xffffff),.5));b.glass.material=glassFor(hex);b.paper.material=paperFor(hex);b.color=c}
   const scene_=scene;
   function makeBottle(id){
@@ -935,7 +942,7 @@ function init3D(){
   const sng=new T.BufferGeometry();sng.setAttribute("position",new T.BufferAttribute(sp2,3));
   const snow=new T.Points(sng,new T.PointsMaterial({map:softTex,color:0x9fc0ff,size:.07,transparent:true,opacity:.45,blending:T.AdditiveBlending,depthWrite:false,sizeAttenuation:true}));scene.add(snow);
 
-  let updClam=()=>{},updWreck=()=>{},updFar=()=>{};
+  let updClam=()=>{},updWreck=()=>{},updFar=()=>{},heartGain=1;
   /* ===== trang trí & sinh vật & sự kiện (thêm 12/2026) ===== */
   const gY=(x,z)=>FLOOR+Math.sin(x*.25)*.6+Math.cos(z*.31+x*.1)*.5+Math.sin(x*.9+z*.7)*.15;
   const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -1218,7 +1225,27 @@ function init3D(){
   function lightning(){const fl=[0,.12,.32,.9+Math.random()*.6];FX.push({t0:clock(),dur:2.4,upd(k,t,dt,el){let v=0;for(const f of fl){const d=el-f;if(d>=0&&d<.14)v=Math.max(v,1-d/.14)}flashEl.style.opacity=v*.55},end(){flashEl.style.opacity=0}});
     setTimeout(()=>{if(typeof thunder==="function")thunder()},900+Math.random()*900)}
   const RARE2=[["Vòng bọt khí bay lên",bubbleRing],["Cánh hoa rơi xuống biển",petals],["Đàn mực đom đóm bơi qua",squid],["Sóng sáng lan trên đáy cát",floorWave],["Chớp loé trên mặt biển",lightning]];
-  function rareEvent2(){let i=Math.floor(Math.random()*RARE2.length);if(i===4&&TOD.bri.value>1)i=Math.floor(Math.random()*4);say(RARE2[i][0]);RARE2[i][1]()}
+  /* ===== sự kiện ngẫu nhiên đợt 3 ===== */
+  function baitBall(){const N=260,pos=new Float32Array(N*3),g=new T.BufferGeometry();g.setAttribute("position",new T.BufferAttribute(pos,3));
+    const pts=new T.Points(g,new T.PointsMaterial({map:glowTex,color:0xd8ecff,size:.2,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}));pts.frustumCulled=false;scene.add(pts);
+    const c=new T.Vector3(rnd(-8,8),rnd(-2,4),rnd(-8,8)),P=[...Array(N)].map(()=>({r:rnd(.8,2.6),a:Math.random()*6.28,b:rnd(-1.2,1.2),s:rnd(.8,1.6)*(Math.random()<.5?1:-1)}));
+    FX.push({t0:clock(),dur:22,upd(k,t){const op=Math.min(1,k*6,(1-k)*6);pts.material.opacity=.75*op;const sq=1+.25*Math.sin(t*.8);
+      P.forEach((q,i)=>{const a=q.a+t*q.s;pos[i*3]=c.x+Math.cos(a)*q.r*sq;pos[i*3+1]=c.y+q.b*sq+Math.sin(a*2+q.r)*.25;pos[i*3+2]=c.z+Math.sin(a)*q.r*sq});g.attributes.position.needsUpdate=true},
+      end(){scene.remove(pts);g.dispose();pts.material.dispose()}})}
+  function boatShadow(){const s=new T.Mesh(new T.PlaneGeometry(9,2.6),new T.MeshBasicMaterial({map:softTex,color:0x000000,transparent:true,opacity:0,depthWrite:false,fog:false}));
+    s.rotation.x=Math.PI/2;scene.add(s);const a=Math.random()*6.28,A=new T.Vector3(Math.cos(a)*30,9.8,Math.sin(a)*30),B=A.clone().multiplyScalar(-1);B.y=9.8;s.rotation.z=-a;
+    FX.push({t0:clock(),dur:26,upd(k){s.position.copy(A).lerp(B,k);s.material.opacity=.7*Math.min(1,k*5,(1-k)*5)},end(){scene.remove(s);s.geometry.dispose();s.material.dispose()}})}
+  function rainbow(){const cols=[0xff5a5a,0xffa04d,0xffe14d,0x6be86b,0x4fd0ff,0x6b7bff,0xb46bff],G=new T.Group(),base=new T.Vector3(rnd(-6,6),0,rnd(-6,6));
+    cols.forEach((c,i)=>{const m=new T.Mesh(new T.CylinderGeometry(.18,.9,20,14,1,true),new T.MeshBasicMaterial({color:c,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,fog:false}));
+      m.position.set(i*.45-1.35,0,0);m.rotation.z=.25;G.add(m)});G.position.set(base.x,0,base.z);G.rotation.y=Math.random()*6.28;scene.add(G);
+    FX.push({t0:clock(),dur:14,upd(k,t){const o=.09*Math.min(1,k*4,(1-k)*4)*(.8+.2*Math.sin(t*2));G.children.forEach(m=>m.material.opacity=o)},end(){G.children.forEach(m=>{m.geometry.dispose();m.material.dispose()});scene.remove(G)}})}
+  function heartbeat(){FX.push({t0:clock(),dur:9,upd(k,t,dt,el){const b1=Math.exp(-Math.pow((el%1.1)-.1,2)*120),b2=Math.exp(-Math.pow((el%1.1)-.32,2)*120);heartGain=1+(b1+b2*.7)*1.6*Math.min(1,(1-k)*4)},end(){heartGain=1}})}
+  function meteor(){const s=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:0xfff4d0,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,fog:false}));s.scale.set(3.5,.18,1);scene.add(s);
+    const a=Math.random()*6.28,A=new T.Vector3(Math.cos(a)*25,10.2,Math.sin(a)*25),B=new T.Vector3(-Math.cos(a+.6)*25,10.2,-Math.sin(a+.6)*25);
+    FX.push({t0:clock(),dur:2.2,upd(k){s.position.copy(A).lerp(B,k);s.material.opacity=Math.sin(k*Math.PI)},end(){scene.remove(s);s.material.dispose()}})}
+  RARE2.push(["Đàn cá bạc xoáy tròn",baitBall],["Bóng thuyền trôi trên mặt nước",boatShadow],["Cầu vồng rọi xuống biển",rainbow],["Các chai thư cùng đập nhịp tim",heartbeat],["Sao băng vụt qua mặt nước",meteor]);
+
+  function rareEvent2(){let i;for(let n=0;n<8;n++){i=Math.floor(Math.random()*RARE2.length);const nm=RARE2[i][0];if(nm.startsWith("Chớp")&&TOD.bri.value>1)continue;if(nm.startsWith("Cầu vồng")&&TOD.bri.value<1.1)continue;if(nm.startsWith("Các chai")&&!document.querySelector("#n")?.textContent.match(/[1-9]/))continue;break}say(RARE2[i][0]);RARE2[i][1]()}
   function updDeco2(t,dt){const now=clock();
     for(let i=FX.length-1;i>=0;i--){const f=FX[i],el=now-f.t0,k=el/f.dur;if(k>=1){f.end();FX.splice(i,1);continue}f.upd(k,t,dt,el)}
     if(!reduce&&now>TT.next&&!TT.on){const a=Math.random()*6.28,y=rnd(-4,3);TT.on=true;TT.t0=now;TT.dur=rnd(30,42);TT.a=new T.Vector3(Math.cos(a)*30,y,Math.sin(a)*30);TT.b=new T.Vector3(-Math.cos(a+.4)*30,y+rnd(-1.5,1.5),-Math.sin(a+.4)*30);turtle.visible=true}
@@ -1318,7 +1345,7 @@ function init3D(){
         if(k>=1){b.anim={type:"back",t0:clock()};openReader(b.id)}}
       else if(a&&a.type==="back"){const k=Math.min(1,(clock()-a.t0)/1.8),e=ease(k);pos=new T.Vector3(pos.x,10.5,pos.z).lerp(pos,e);if(k>=1)b.anim=null}
       g.position.copy(pos);g.scale.setScalar(sc*.65);
-      b.halo.material.opacity=(bloom?.55:.7)+.2*Math.sin(t*1.6+b.ph);b.aura.material.opacity=(bloom?.2:.28)+.06*Math.sin(t*1.1+b.ph2);
+      b.halo.material.opacity=((bloom?.55:.7)+.2*Math.sin(t*1.6+b.ph))*heartGain;b.aura.material.opacity=(bloom?.2:.28)+.06*Math.sin(t*1.1+b.ph2);
       b.sp.forEach((s,i)=>{const v=Math.max(0,Math.sin(t*2.2+b.ph*3+i*2.1));s.material.opacity=v;s.scale.setScalar(.35+.35*v);s.material.rotation=t*.8+i})
     }
     {const arr=[...bottles.values()].sort((a,b)=>a.g.position.distanceToSquared(cam.position)-b.g.position.distanceToSquared(cam.position));let i=0;
@@ -1426,7 +1453,7 @@ setTimeout(()=>{if(!loaded&&!(window.claude&&window.claude.use))startLocal("Thư
 (async()=>{
   try{
     const use=window.claude&&window.claude.use;
-    if(!use){startLocal("Thư được lưu ngay trong máy này. Nhớ thỉnh thoảng sao lưu. (bản 16)");try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}return}
+    if(!use){startLocal("Thư được lưu ngay trong máy này. Nhớ thỉnh thoảng sao lưu. (bản 18)");try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}return}
     const [db,user]=await Promise.all([use("db"),use("user")]);
     const uid=user?await user.id():null;
     if(!db||!uid){startLocal("Đăng nhập để giữ thư lâu dài; hiện chỉ lưu trên trình duyệt này.");return}
