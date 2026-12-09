@@ -267,7 +267,7 @@ animation:rip 2.6s cubic-bezier(.25,.6,.35,1) forwards}.rip.b{animation-delay:.4
 
 <script>
 /* hiện lỗi ra màn hình để dễ báo lại */
-(function(){const show=m=>{let d=document.getElementById("errBox");if(!d){d=document.createElement("div");d.id="errBox";d.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:99;padding:8px 12px;border-radius:10px;background:rgba(120,20,30,.9);color:#fff;font:13px/1.4 system-ui;pointer-events:none";(document.body||document.documentElement).appendChild(d)}d.textContent="Lỗi (bản 15): "+m};
+(function(){const show=m=>{let d=document.getElementById("errBox");if(!d){d=document.createElement("div");d.id="errBox";d.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:99;padding:8px 12px;border-radius:10px;background:rgba(120,20,30,.9);color:#fff;font:13px/1.4 system-ui;pointer-events:none";(document.body||document.documentElement).appendChild(d)}d.textContent="Lỗi (bản 16): "+m};
  addEventListener("error",e=>show((e.message||"?")+" @"+(e.lineno||"?")));addEventListener("unhandledrejection",e=>show(String(e.reason&&e.reason.message||e.reason)))})();
 </script>
 <script>
@@ -320,14 +320,14 @@ const fold=s=>(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[đĐ]/g,
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const hash=s=>{let x=2166136261;for(const c of s)x=Math.imul(x^c.charCodeAt(0),16777619);x^=x>>>16;x=Math.imul(x,2246822507);x^=x>>>13;x=Math.imul(x,3266489909);x^=x>>>16;return (x>>>0)/4294967296};
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-/* biển: 50 chai mới nhất + 30 chai cũ chọn ngẫu nhiên, mỗi lần mở app chọn lại */
-const NEWB=50,OLDB=30;let oldPick=null;
+/* biển: tối đa 40 chai = 25 chai mới nhất + 15 chai cũ chọn ngẫu nhiên, mỗi lần mở app chọn lại */
+const NEWB=25,OLDB=15;let oldPick=null;
 function seaPick(){if(entries.length<=NEWB+OLDB)return entries;const fresh=entries.slice(0,NEWB),rest=entries.slice(NEWB),ids=new Set(rest.map(e=>e.id));
   if(oldPick)oldPick=oldPick.filter(id=>ids.has(id));
   if(!oldPick||oldPick.length<Math.min(OLDB,rest.length)){const have=new Set(oldPick||[]),pool=rest.filter(e=>!have.has(e.id)).map(e=>e.id);
     for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}oldPick=[...(oldPick||[]),...pool].slice(0,Math.min(OLDB,rest.length))}
   const keep=new Set(oldPick);return fresh.concat(rest.filter(e=>keep.has(e.id)))}
-const MAXB=80;
+const MAXB=40;
 const BASEM=[["vui","Vui","#ffd23f"],["thuong","Thương","#ff7eb6"],["binhyen","Bình yên","#4ff0c4"],["nho","Nhớ","#ffa04d"],["buon","Buồn","#4f9dff"],["lo","Lo lắng","#b38bff"],["gian","Giận","#ff5a3c"]];
 const MK="nhatky.moods";let CUSTOM=(()=>{try{const a=JSON.parse(localStorage.getItem(MK)||"[]");return Array.isArray(a)?a.filter(m=>m&&/^c_[a-z0-9]{3,20}$/.test(m.k)&&/^#[0-9a-f]{6}$/i.test(m.c)):[]}catch(e){return[]}})();
 let MOODS=[];const rebuildMoods=()=>{MOODS=BASEM.concat(CUSTOM.filter(m=>!m.del).map(m=>[m.k,m.n,m.c]))};rebuildMoods();
@@ -1426,7 +1426,7 @@ setTimeout(()=>{if(!loaded&&!(window.claude&&window.claude.use))startLocal("Thư
 (async()=>{
   try{
     const use=window.claude&&window.claude.use;
-    if(!use){startLocal("Thư được lưu ngay trong máy này. Nhớ thỉnh thoảng sao lưu. (bản 15)");try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}return}
+    if(!use){startLocal("Thư được lưu ngay trong máy này. Nhớ thỉnh thoảng sao lưu. (bản 16)");try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}return}
     const [db,user]=await Promise.all([use("db"),use("user")]);
     const uid=user?await user.id():null;
     if(!db||!uid){startLocal("Đăng nhập để giữ thư lâu dài; hiện chỉ lưu trên trình duyệt này.");return}
