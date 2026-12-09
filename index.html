@@ -267,7 +267,7 @@ animation:rip 2.6s cubic-bezier(.25,.6,.35,1) forwards}.rip.b{animation-delay:.4
 
 <script>
 /* hiện lỗi ra màn hình để dễ báo lại */
-(function(){const show=m=>{let d=document.getElementById("errBox");if(!d){d=document.createElement("div");d.id="errBox";d.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:99;padding:8px 12px;border-radius:10px;background:rgba(120,20,30,.9);color:#fff;font:13px/1.4 system-ui;pointer-events:none";(document.body||document.documentElement).appendChild(d)}d.textContent="Lỗi (bản 20): "+m};
+(function(){const show=m=>{let d=document.getElementById("errBox");if(!d){d=document.createElement("div");d.id="errBox";d.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:99;padding:8px 12px;border-radius:10px;background:rgba(120,20,30,.9);color:#fff;font:13px/1.4 system-ui;pointer-events:none";(document.body||document.documentElement).appendChild(d)}d.textContent="Lỗi (bản 21): "+m};
  addEventListener("error",e=>show((e.message||"?")+" @"+(e.lineno||"?")));addEventListener("unhandledrejection",e=>show(String(e.reason&&e.reason.message||e.reason)))})();
 </script>
 <script>
@@ -883,7 +883,7 @@ function init3D(){
       /* đốm sao */
       "vec3 sq=floor(vL*16.);float st=step(.985,hh(sq+3.1))*(1.-smoothstep(.06,.14,length(fract(vL*16.)-.5)))*(.5+.5*sin(t*2.+hh(sq)*30.))*step(-.2,nl.y);"+
       "col*=.6+.4*max(up,0.);col+=vec3(1.,.97,.9)*st*.45;col+=vec3(.85,.93,1.)*pow(max(dot(reflect(-v,n),normalize(vUp)),0.),18.)*.28*smoothstep(-.1,.4,nl.y);col+=vec3(.75,.92,1.)*pow(1.-abs(dot(n,v)),3.5)*.8;"+
-      "float mu2=clamp((5.-vL.x)/2.4,0.,1.),dy=vL.y-(-.05-.1*mu2),mb=vM*smoothstep(2.35,2.65,vL.x)*step(vK,.5)*(1.-smoothstep(.07,.12,abs(dy)));if(mb>.001){float f=clamp(dy/.12*.5+.5,0.,1.);vec3 tg=vec3(.42,.12,.15),bl=mix(vec3(.1,.085,.07),vec3(.2,.16,.12),smoothstep(.3,.7,fract(vL.x*30.)));col=mix(col,mix(tg,bl,smoothstep(.45,.7,f))*(.55+.45*f),clamp(mb*1.8,0.,1.));}if(!gl_FrontFacing)col=vec3(.16,.03,.06)+vec3(.25,.07,.1)*smoothstep(.0,.3,-vL.y);"+"float fg=1.-exp(-pow(.03*vD,2.));col=mix(col*.9,vec3(.008,.04,.13),fg);"+
+      "float mu2=clamp((5.-vL.x)/2.4,0.,1.),ly2=-.05-.1*mu2,dy=vL.y-ly2,band=smoothstep(2.35,2.65,vL.x)*step(vK,.5)*(1.-smoothstep(.06,.1,abs(dy)));if(vM>.06&&band>.5)discard;if(!gl_FrontFacing){vec3 bl=mix(vec3(.1,.085,.07),vec3(.24,.19,.14),smoothstep(.3,.7,fract(vL.x*30.)));col=dy>-.02?bl*(.7+.3*smoothstep(.0,.25,dy)):vec3(.42,.11,.14)*(.55+.45*smoothstep(-.9,-.25,vL.y));}else if(vM>.001)col=mix(col,vec3(.1,.03,.04),band*vM);"+"float fg=1.-exp(-pow(.03*vD,2.));col=mix(col*.9,vec3(.008,.04,.13),fg);"+
       "gl_FragColor=linearToOutputTexel(vec4(pow(max(col,0.),vec3(2.2)),a));}"}));
   whale.visible=false;scene.add(whale);
   const WH={on:false,next:15,t0:0,dur:70,from:new T.Vector3(),to:new T.Vector3(),sang:false};
@@ -1453,7 +1453,7 @@ setTimeout(()=>{if(!loaded&&!(window.claude&&window.claude.use))startLocal("Thư
 (async()=>{
   try{
     const use=window.claude&&window.claude.use;
-    if(!use){startLocal("Thư được lưu ngay trong máy này. Nhớ thỉnh thoảng sao lưu. (bản 20)");try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}return}
+    if(!use){startLocal("Thư được lưu ngay trong máy này. Nhớ thỉnh thoảng sao lưu. (bản 21)");try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}return}
     const [db,user]=await Promise.all([use("db"),use("user")]);
     const uid=user?await user.id():null;
     if(!db||!uid){startLocal("Đăng nhập để giữ thư lâu dài; hiện chỉ lưu trên trình duyệt này.");return}
