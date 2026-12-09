@@ -267,7 +267,7 @@ animation:rip 2.6s cubic-bezier(.25,.6,.35,1) forwards}.rip.b{animation-delay:.4
 
 <script>
 /* hiện lỗi ra màn hình để dễ báo lại */
-(function(){const show=m=>{let d=document.getElementById("errBox");if(!d){d=document.createElement("div");d.id="errBox";d.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:99;padding:8px 12px;border-radius:10px;background:rgba(120,20,30,.9);color:#fff;font:13px/1.4 system-ui;pointer-events:none";(document.body||document.documentElement).appendChild(d)}d.textContent="Lỗi (bản 19): "+m};
+(function(){const show=m=>{let d=document.getElementById("errBox");if(!d){d=document.createElement("div");d.id="errBox";d.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:99;padding:8px 12px;border-radius:10px;background:rgba(120,20,30,.9);color:#fff;font:13px/1.4 system-ui;pointer-events:none";(document.body||document.documentElement).appendChild(d)}d.textContent="Lỗi (bản 20): "+m};
  addEventListener("error",e=>show((e.message||"?")+" @"+(e.lineno||"?")));addEventListener("unhandledrejection",e=>show(String(e.reason&&e.reason.message||e.reason)))})();
 </script>
 <script>
@@ -1041,14 +1041,14 @@ function init3D(){
   {const W=new T.Group(),wx=12,wz=-13,wy=gY(wx,wz);
     const ageCol=(x,y,z,base)=>{const n=.5+.5*Math.sin(x*3.1+z*2.3)*Math.sin(y*4.7+x*1.3),moss=Math.max(0,Math.sin(x*1.7+y*2.9+z*.7))*.6,pl=Math.floor((y+3)*6)%2?.82:1;
       return[(base[0]*(1-moss*.4)+.1*moss)*pl*(.75+.3*n),(base[1]*(1-moss*.2)+.2*moss)*pl*(.75+.3*n),(base[2]*(1-moss*.2)+.16*moss)*pl*(.75+.3*n)]};
-    const WOOD=[.018,.03,.034];
+    const WOOD=[.05,.075,.08];
     /* thân: nửa dưới hình thoi kéo dài, đuôi cao (lâu đài đuôi) */
     const hullG=new T.SphereGeometry(1,48,20,0,Math.PI*2,Math.PI/2,Math.PI/2);{const p=hullG.attributes.position,col=[];
       for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);p.setY(i,y*(1+.25*Math.max(0,-x)));col.push(...ageCol(x*5,y,z,WOOD))}
       hullG.setAttribute("color",new T.Float32BufferAttribute(col,3));hullG.computeVertexNormals()}
     const wood=new T.MeshStandardMaterial({vertexColors:true,roughness:1,side:T.DoubleSide,emissive:0x000000,fog:false});
     const hull=new T.Mesh(hullG,wood);hull.scale.set(7,2.4,2.2);W.add(hull);
-    const plank=new T.MeshStandardMaterial({color:0x050b0c,roughness:1,emissive:0x000000,fog:false});
+    const plank=new T.MeshStandardMaterial({color:0x101c1e,roughness:.9,emissive:0x000000,fog:false});
     /* mạn thuyền & lâu đài đuôi */
     const side=(z)=>{const g=new T.BoxGeometry(12.5,.9,.12);const m=new T.Mesh(g,plank);m.position.set(-.2,.35,z);return m};W.add(side(2.1));{const s2=side(-2.1);s2.scale.x=.7;s2.position.x=-2;W.add(s2)}
     const castle=new T.Mesh(new T.BoxGeometry(2.6,2.4,4.2),plank);castle.position.set(-5.6,1.4,0);castle.rotation.z=.04;W.add(castle);
@@ -1057,7 +1057,7 @@ function init3D(){
     const bow=new T.Mesh(new T.CylinderGeometry(.08,.14,5,8),plank);bow.position.set(7.6,1.4,0);bow.rotation.z=-1.15;W.add(bow);
     for(let i=0;i<4;i++){const r=new T.Mesh(new T.TorusGeometry(2,.1,6,18,Math.PI),plank);r.position.set(3.2+i*.9,.2,1.2);r.rotation.set(0,Math.PI/2,Math.PI);r.scale.set(1,1-i*.1,1);W.add(r)}
     /* 3 cột buồm, xà ngang, buồm rách */
-    const sailM=new T.MeshStandardMaterial({color:0x081214,roughness:1,side:T.DoubleSide,transparent:true,opacity:.85,emissive:0x000000,depthWrite:false,fog:false});
+    const sailM=new T.MeshStandardMaterial({color:0x172a2d,roughness:1,side:T.DoubleSide,transparent:true,opacity:.85,emissive:0x000000,depthWrite:false,fog:false});
     sailM.onBeforeCompile=sh=>{sh.uniforms.t=U.t;sh.vertexShader="uniform float t;\n"+sh.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nfloat w=clamp((1.-position.y)*.5,0.,1.);transformed.z+=sin(t*1.1+position.x*1.6+position.y*1.3)*.45*w+sin(t*2.+position.x*3.)*.1*w;transformed.x+=sin(t*.9+position.y*2.)*.12*w;")};
     const tornSail=(wd,ht)=>{const g=new T.PlaneGeometry(wd,ht,16,14),p=g.attributes.position,keep=[];
       for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),edge=Math.sin(x*5.3+wd)*.5+Math.sin(x*11.7)*.3;if(y<-ht/2+ht*(.35+.25*edge))p.setY(i,-ht/2+ht*(.35+.25*edge)+(y+ht/2)*.15)}
@@ -1256,12 +1256,12 @@ function init3D(){
 
   /* bảng màu theo giờ trong ngày */
   const PAL={
-    dem:{deep:[.004,.012,.04],mid:[.012,.05,.15],sh:[.05,.12,.26],gold:[.75,.82,1],bri:.75,caus:[.5,.65,1],shc:[.6,.72,1],shi:.45,fog:[.004,.016,.05],hs:0x40609a,hg:0x01040f,hi:.1,sc:0xaabfff,si:.25},
-    binhminh:{deep:[.01,.02,.07],mid:[.09,.07,.2],sh:[.5,.3,.45],gold:[1,.62,.45],bri:1.05,caus:[1,.78,.72],shc:[1,.72,.6],shi:.95,fog:[.03,.025,.08],hs:0xb88aa8,hg:0x0a0618,hi:.18,sc:0xffa080,si:.5},
-    ngay:{deep:[.012,.06,.15],mid:[.04,.26,.55],sh:[.18,.6,.95],gold:[1,.95,.78],bri:1.75,caus:[1.25,1.32,1.38],shc:[1,.95,.78],shi:1.7,fog:[.03,.12,.24],hs:0x8fc0f0,hg:0x0a2048,hi:.45,sc:0xfff4dc,si:1.1},
-    changvang:{deep:[.008,.008,.04],mid:[.05,.05,.17],sh:[.22,.2,.48],gold:[.85,.6,.75],bri:.9,caus:[.62,.6,1],shc:[.75,.66,1],shi:.6,fog:[.02,.016,.06],hs:0x6a5aa8,hg:0x05031a,hi:.13,sc:0xa890ff,si:.32},
-    hong:{deep:[.03,.01,.05],mid:[.26,.08,.24],sh:[.9,.42,.62],gold:[1,.72,.82],bri:1.3,caus:[1.1,.72,.9],shc:[1,.66,.82],shi:1.15,fog:[.07,.02,.08],hs:0xe09ac4,hg:0x14061c,hi:.28,sc:0xffa8cc,si:.7},
-    hoanghon:{deep:[.01,.012,.05],mid:[.13,.05,.17],sh:[.6,.24,.25],gold:[1,.45,.2],bri:1,caus:[1,.62,.42],shc:[1,.55,.35],shi:.85,fog:[.035,.015,.06],hs:0xc06850,hg:0x0a0410,hi:.16,sc:0xff8050,si:.45}};
+    dem:{deep:[.004,.012,.04],mid:[.012,.05,.15],sh:[.05,.12,.26],gold:[.75,.82,1],bri:.75,caus:[0.68,0.88,1.35],shc:[.6,.72,1],shi:0.65,fog:[.004,.016,.05],hs:0x40609a,hg:0x01040f,hi:.1,sc:0xaabfff,si:0.47},
+    binhminh:{deep:[.01,.02,.07],mid:[.09,.07,.2],sh:[.5,.3,.45],gold:[1,.62,.45],bri:1.05,caus:[1.35,1.05,0.97],shc:[1,.72,.6],shi:1.38,fog:[.03,.025,.08],hs:0xb88aa8,hg:0x0a0618,hi:.18,sc:0xffa080,si:0.95},
+    ngay:{deep:[.012,.06,.15],mid:[.04,.26,.55],sh:[.18,.6,.95],gold:[1,.95,.78],bri:1.75,caus:[1.69,1.78,1.86],shc:[1,.95,.78],shi:2.46,fog:[.03,.12,.24],hs:0x8fc0f0,hg:0x0a2048,hi:.45,sc:0xfff4dc,si:2.09},
+    changvang:{deep:[.008,.008,.04],mid:[.05,.05,.17],sh:[.22,.2,.48],gold:[.85,.6,.75],bri:.9,caus:[0.84,0.81,1.35],shc:[.75,.66,1],shi:0.87,fog:[.02,.016,.06],hs:0x6a5aa8,hg:0x05031a,hi:.13,sc:0xa890ff,si:0.61},
+    hong:{deep:[.03,.01,.05],mid:[.26,.08,.24],sh:[.9,.42,.62],gold:[1,.72,.82],bri:1.3,caus:[1.49,0.97,1.22],shc:[1,.66,.82],shi:1.67,fog:[.07,.02,.08],hs:0xe09ac4,hg:0x14061c,hi:.28,sc:0xffa8cc,si:1.33},
+    hoanghon:{deep:[.01,.012,.05],mid:[.13,.05,.17],sh:[.6,.24,.25],gold:[1,.45,.2],bri:1,caus:[1.35,0.84,0.57],shc:[1,.55,.35],shi:1.23,fog:[.035,.015,.06],hs:0xc06850,hg:0x0a0410,hi:.16,sc:0xff8050,si:0.85}};
   const KEYS=[[0,"dem"],[4.6,"dem"],[5.4,"changvang"],[6.3,"binhminh"],[8.5,"ngay"],[16.3,"ngay"],[17.9,"hoanghon"],[18.7,"changvang"],[19.4,"changvang"],[20.2,"dem"],[24,"dem"]];
   const TODN={changvang:"Chạng vạng",dem:"Đêm",binhminh:"Bình minh",ngay:"Ban ngày",hoanghon:"Hoàng hôn",hong:"Biển hồng"};let pinkMix=0;
   const lerpA=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u),cA=h=>{const c=new T.Color(h);return[c.r,c.g,c.b]};
@@ -1453,7 +1453,7 @@ setTimeout(()=>{if(!loaded&&!(window.claude&&window.claude.use))startLocal("Thư
 (async()=>{
   try{
     const use=window.claude&&window.claude.use;
-    if(!use){startLocal("Thư được lưu ngay trong máy này. Nhớ thỉnh thoảng sao lưu. (bản 19)");try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}return}
+    if(!use){startLocal("Thư được lưu ngay trong máy này. Nhớ thỉnh thoảng sao lưu. (bản 20)");try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}return}
     const [db,user]=await Promise.all([use("db"),use("user")]);
     const uid=user?await user.id():null;
     if(!db||!uid){startLocal("Đăng nhập để giữ thư lâu dài; hiện chỉ lưu trên trình duyệt này.");return}
