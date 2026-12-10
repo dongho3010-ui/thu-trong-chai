@@ -267,7 +267,7 @@ animation:rip 2.6s cubic-bezier(.25,.6,.35,1) forwards}.rip.b{animation-delay:.4
 
 <script>
 /* hiện lỗi ra màn hình để dễ báo lại */
-(function(){const show=m=>{let d=document.getElementById("errBox");if(!d){d=document.createElement("div");d.id="errBox";d.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:99;padding:8px 12px;border-radius:10px;background:rgba(120,20,30,.9);color:#fff;font:13px/1.4 system-ui;pointer-events:none";(document.body||document.documentElement).appendChild(d)}d.textContent="Lỗi (bản 32): "+m};
+(function(){const show=m=>{let d=document.getElementById("errBox");if(!d){d=document.createElement("div");d.id="errBox";d.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:99;padding:8px 12px;border-radius:10px;background:rgba(120,20,30,.9);color:#fff;font:13px/1.4 system-ui;pointer-events:none";(document.body||document.documentElement).appendChild(d)}d.textContent="Lỗi (bản 33): "+m};
  addEventListener("error",e=>show((e.message||"?")+" @"+(e.lineno||"?")));addEventListener("unhandledrejection",e=>show(String(e.reason&&e.reason.message||e.reason)))})();
 </script>
 <script>
@@ -926,7 +926,13 @@ function init3D(){
     const want=WH.wp.clone().sub(WH.pos).normalize(),away=WH.pos.clone().sub(cam.position),dc=away.length(),wa=Math.max(0,Math.min(1,(14-dc)/8));
     if(wa>0)want.addScaledVector(away.normalize(),wa*wa*1.5);
     want.y*=.5;want.normalize();
-    const y0=Math.atan2(-WH.dir.z,WH.dir.x);WH.dir.lerp(want,1-Math.exp(-dt*.3)).normalize();
+    const y0=Math.atan2(-WH.dir.z,WH.dir.x);
+    /* lái mềm: quay theo góc với tốc độ quay giới hạn và có quán tính, không còn lật hướng đột ngột khi điểm đến ở phía sau */
+    {let ty=Math.atan2(-want.z,want.x),dw=ty-y0;dw=Math.atan2(Math.sin(dw),Math.cos(dw));
+     const tv=Math.max(-.32,Math.min(.32,dw*.45));WH.tv=(WH.tv||0)+(tv-(WH.tv||0))*(1-Math.exp(-dt*.9));
+     const p0=Math.asin(Math.max(-1,Math.min(1,WH.dir.y))),tp=Math.asin(Math.max(-1,Math.min(1,want.y)));
+     const pp=p0+Math.max(-.12*dt,Math.min(.12*dt,(tp-p0)*(1-Math.exp(-dt*.6)))),yy=y0+WH.tv*dt,cp=Math.cos(pp);
+     WH.dir.set(Math.cos(yy)*cp,Math.sin(pp),-Math.sin(yy)*cp)}
     let dy=Math.atan2(-WH.dir.z,WH.dir.x)-y0;if(dy>Math.PI)dy-=6.2832;if(dy<-Math.PI)dy+=6.2832;
     WH.yr=(WH.yr||0)+(dy/Math.max(dt,1e-3)-(WH.yr||0))*(1-Math.exp(-dt*1.5));WH.bank=Math.max(-.45,Math.min(.45,WH.yr*1.6));
     WH.spd=(WH.spd||2)+((1.8+.6*Math.sin(now*.13))-(WH.spd||2))*(1-Math.exp(-dt));WH.pos.addScaledVector(WH.dir,WH.spd*dt);
@@ -1598,7 +1604,7 @@ setTimeout(()=>{if(!loaded&&!(window.claude&&window.claude.use))startLocal("Thư
 (async()=>{
   try{
     const use=window.claude&&window.claude.use;
-    if(!use){startLocal("Thư được lưu ngay trong máy này. Nhớ thỉnh thoảng sao lưu. (bản 32)");try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}return}
+    if(!use){startLocal("Thư được lưu ngay trong máy này. Nhớ thỉnh thoảng sao lưu. (bản 33)");try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}return}
     const [db,user]=await Promise.all([use("db"),use("user")]);
     const uid=user?await user.id():null;
     if(!db||!uid){startLocal("Đăng nhập để giữ thư lâu dài; hiện chỉ lưu trên trình duyệt này.");return}
