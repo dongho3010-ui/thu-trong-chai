@@ -267,7 +267,7 @@ animation:rip 2.6s cubic-bezier(.25,.6,.35,1) forwards}.rip.b{animation-delay:.4
 
 <script>
 /* hiện lỗi ra màn hình để dễ báo lại */
-(function(){const show=m=>{let d=document.getElementById("errBox");if(!d){d=document.createElement("div");d.id="errBox";d.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:99;padding:8px 12px;border-radius:10px;background:rgba(120,20,30,.9);color:#fff;font:13px/1.4 system-ui;pointer-events:none";(document.body||document.documentElement).appendChild(d)}d.textContent="Lỗi (bản 33): "+m};
+(function(){const show=m=>{let d=document.getElementById("errBox");if(!d){d=document.createElement("div");d.id="errBox";d.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:99;padding:8px 12px;border-radius:10px;background:rgba(120,20,30,.9);color:#fff;font:13px/1.4 system-ui;pointer-events:none";(document.body||document.documentElement).appendChild(d)}d.textContent="Lỗi (bản 34): "+m};
  addEventListener("error",e=>show((e.message||"?")+" @"+(e.lineno||"?")));addEventListener("unhandledrejection",e=>show(String(e.reason&&e.reason.message||e.reason)))})();
 </script>
 <script>
@@ -589,20 +589,24 @@ function buildSound(){const A=window.AudioContext||window.webkitAudioContext;if(
   [[.137,.55],[.211,.5],[.293,.45]].forEach(([d,f])=>{const dl=c.createDelay(1),fb=c.createGain(),lp=c.createBiquadFilter();dl.delayTime.value=d;fb.gain.value=f;lp.type="lowpass";lp.frequency.value=1200;
     verb.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(wet)});
   /* giọng hát: sine trong + 1 lớp lệch 6 cent cho dày + 2 bồi âm rất nhẹ, rung chậm, lọc thấp, vang dài (không FM, không rè) */
-  const wlp=c.createBiquadFilter();wlp.type="lowpass";wlp.frequency.value=1400;wlp.connect(master);wlp.connect(verb);
-  const dl=c.createDelay(2),fb=c.createGain(),dlp=c.createBiquadFilter(),eo=c.createGain();dl.delayTime.value=.42;fb.gain.value=.45;dlp.type="lowpass";dlp.frequency.value=900;eo.gain.value=.55;
-  wlp.connect(dl);dl.connect(dlp);dlp.connect(fb);fb.connect(dl);dlp.connect(eo);eo.connect(master);eo.connect(verb);
-  const sing=(t,dur,pts,vol)=>{vol*=1.3;const g=c.createGain(),vib=c.createOscillator();vib.frequency.value=3.2+Math.random()*.8;const os=[vib];
-    for(const [h,amp,cent] of [[1,1,0],[1,.6,6],[2,.12,0],[3,.035,0]]){const o=c.createOscillator(),og=c.createGain(),vg=c.createGain(),m=h*Math.pow(2,cent/1200),q=o.frequency;o.type="sine";og.gain.value=amp;
+  /* tiếng cá voi: cao, buồn, cô đơn — một giọng mảnh, trượt xuống như than, vang rất dài như giữa đại dương trống, có tiếng vọng xa đáp lại */
+  const wlp=c.createBiquadFilter();wlp.type="lowpass";wlp.frequency.value=2200;wlp.connect(master);
+  const wcv=c.createConvolver(),wwet=c.createGain();wwet.gain.value=1.1;{const L=Math.floor(c.sampleRate*7),ir=c.createBuffer(2,L,c.sampleRate);
+    for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);let lp=0;for(let i=0;i<L;i++){const tt=i/c.sampleRate;lp+=(Math.random()*2-1-lp)*.18;d[i]=lp*Math.exp(-tt/1.5)*(tt<.06?tt/.06:1)}}wcv.buffer=ir}
+  wlp.connect(wcv);wcv.connect(wwet);wwet.connect(master);
+  const dl=c.createDelay(3),fb=c.createGain(),dlp=c.createBiquadFilter(),eo=c.createGain();dl.delayTime.value=1.1;fb.gain.value=.5;dlp.type="lowpass";dlp.frequency.value=1100;eo.gain.value=.4;
+  wlp.connect(dl);dl.connect(dlp);dlp.connect(fb);fb.connect(dl);dlp.connect(eo);eo.connect(wcv);eo.connect(master);
+  const sing=(t,dur,pts,vol)=>{vol*=1.25;const g=c.createGain(),vib=c.createOscillator();vib.frequency.value=2.2+Math.random()*.6;const os=[vib];
+    for(const [h,amp,cent] of [[1,1,0],[1,.5,5],[2,.08,0],[3,.02,0]]){const o=c.createOscillator(),og=c.createGain(),vg=c.createGain(),m=h*Math.pow(2,cent/1200),q=o.frequency;o.type="sine";og.gain.value=amp;
       q.setValueAtTime(pts[0][1]*m,t);for(let i=1;i<pts.length;i++)q.exponentialRampToValueAtTime(pts[i][1]*m,t+dur*pts[i][0]);
-      vg.gain.value=pts[0][1]*m*.012;vib.connect(vg);vg.connect(q);o.connect(og);og.connect(g);os.push(o)}
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+Math.min(1.2,dur*.3));g.gain.linearRampToValueAtTime(vol*.85,t+dur*.65);g.gain.linearRampToValueAtTime(0,t+dur);
+      vg.gain.value=pts[0][1]*m*.011;vib.connect(vg);vg.connect(q);o.connect(og);og.connect(g);os.push(o)}
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+Math.min(2,dur*.35));g.gain.linearRampToValueAtTime(vol*.8,t+dur*.7);g.gain.linearRampToValueAtTime(0,t+dur);
     g.connect(wlp);os.forEach(x=>{x.start(t);x.stop(t+dur+.05)})};
-  /* 3 câu hát kiểu cá voi lưng gù: ngân + vút + than; rền trầm + 2 tiếng vút; khóc cao + ngân trầm */
+  /* 3 câu: than dài rơi xuống; tiếng khóc vút cao rồi rũ xuống; gọi rồi chờ — tiếng đáp rất xa, rất nhỏ */
   const whale=(t,v)=>{switch(v%3){
-    case 0:sing(t,5,[[0,220],[.5,300],[1,240]],.22);sing(t+4.6,2.2,[[0,200],[1,640]],.15);sing(t+6.6,4.5,[[0,520],[.6,400],[1,260]],.18);break;
-    case 1:sing(t,6.5,[[0,160],[.3,195],[.7,178],[1,132]],.24);sing(t+6,2,[[0,300],[.7,520],[1,480]],.14);sing(t+7.8,2.5,[[0,320],[.7,560],[1,500]],.13);break;
-    default:sing(t,4.5,[[0,700],[.4,820],[1,420]],.14);sing(t+4.2,5.5,[[0,240],[1,180]],.22)}};
+    case 0:sing(t,7,[[0,330],[.35,440],[1,262]],.2);sing(t+7.6,5.5,[[0,392],[.5,349],[1,294]],.15);sing(t+15,6,[[0,330],[.4,440],[1,262]],.05);break;
+    case 1:sing(t,3.5,[[0,523],[.5,784],[1,698]],.12);sing(t+3.2,8,[[0,659],[.3,622],[1,330]],.17);break;
+    default:sing(t,6,[[0,262],[.6,311],[1,247]],.19);sing(t+6.6,6.5,[[0,587],[.3,622],[1,392]],.12);sing(t+16,5,[[0,587],[1,392]],.045)}};
   /* giọng hát nàng tiên cá: tiếng ngân không lời "a… ô… u…", giai điệu ngũ cung chậm, có rung giọng, vang như dưới nước */
   /* vang riêng cho tiếng hát: 4 vòng trễ dài có phản hồi, đuôi ngân xa như trong hang nước */
   let mvN=null;const mVerb=()=>{if(mvN)return mvN;mvN=c.createGain();const w=c.createGain();w.gain.value=.85;w.connect(master);
@@ -1604,7 +1608,7 @@ setTimeout(()=>{if(!loaded&&!(window.claude&&window.claude.use))startLocal("Thư
 (async()=>{
   try{
     const use=window.claude&&window.claude.use;
-    if(!use){startLocal("Thư được lưu ngay trong máy này. Nhớ thỉnh thoảng sao lưu. (bản 33)");try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}return}
+    if(!use){startLocal("Thư được lưu ngay trong máy này. Nhớ thỉnh thoảng sao lưu. (bản 34)");try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}return}
     const [db,user]=await Promise.all([use("db"),use("user")]);
     const uid=user?await user.id():null;
     if(!db||!uid){startLocal("Đăng nhập để giữ thư lâu dài; hiện chỉ lưu trên trình duyệt này.");return}
