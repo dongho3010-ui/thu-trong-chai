@@ -267,7 +267,7 @@ animation:rip 2.6s cubic-bezier(.25,.6,.35,1) forwards}.rip.b{animation-delay:.4
 
 <script>
 /* hiện lỗi ra màn hình để dễ báo lại */
-(function(){const show=m=>{let d=document.getElementById("errBox");if(!d){d=document.createElement("div");d.id="errBox";d.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:99;padding:8px 12px;border-radius:10px;background:rgba(120,20,30,.9);color:#fff;font:13px/1.4 system-ui;pointer-events:none";(document.body||document.documentElement).appendChild(d)}d.textContent="Lỗi (bản 31): "+m};
+(function(){const show=m=>{let d=document.getElementById("errBox");if(!d){d=document.createElement("div");d.id="errBox";d.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:99;padding:8px 12px;border-radius:10px;background:rgba(120,20,30,.9);color:#fff;font:13px/1.4 system-ui;pointer-events:none";(document.body||document.documentElement).appendChild(d)}d.textContent="Lỗi (bản 32): "+m};
  addEventListener("error",e=>show((e.message||"?")+" @"+(e.lineno||"?")));addEventListener("unhandledrejection",e=>show(String(e.reason&&e.reason.message||e.reason)))})();
 </script>
 <script>
@@ -607,6 +607,11 @@ function buildSound(){const A=window.AudioContext||window.webkitAudioContext;if(
   /* vang riêng cho tiếng hát: 4 vòng trễ dài có phản hồi, đuôi ngân xa như trong hang nước */
   let mvN=null;const mVerb=()=>{if(mvN)return mvN;mvN=c.createGain();const w=c.createGain();w.gain.value=.85;w.connect(master);
     [[.137,.62],[.211,.6],[.317,.56],[.449,.52]].forEach(([d,f])=>{const dl=c.createDelay(1);dl.delayTime.value=d;const lp=c.createBiquadFilter();lp.type="lowpass";lp.frequency.value=2600;const fb=c.createGain();fb.gain.value=f;mvN.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(w)});return mvN};
+  /* tiếng hát tiên cá: bản ghi tiếng ngân (tien-ca-hat.mp3), tải một lần, to nhỏ theo khoảng cách */
+  let mBuf=null,mLoad=null,mCur=null;const loadM=()=>mLoad||(mLoad=fetch("tien-ca-hat.mp3").then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>c.decodeAudioData(b,ok,no))).then(b=>mBuf=b).catch(()=>{mLoad=null}));
+  const songPlay=level=>{if(!mBuf){loadM();return 0}const g=c.createGain(),s=c.createBufferSource();s.buffer=mBuf;g.gain.value=0;g.gain.setTargetAtTime(level,c.currentTime,.4);s.connect(g);g.connect(master);s.start();mCur={g,s};s.onended=()=>{try{g.disconnect()}catch(e){}if(mCur&&mCur.s===s)mCur=null};return mBuf.duration};
+  const songLevel=lv=>{if(mCur)mCur.g.gain.setTargetAtTime(lv,c.currentTime,.5)};
+  const songStop=()=>{if(mCur){const{g,s}=mCur;g.gain.setTargetAtTime(0,c.currentTime,.8);try{s.stop(c.currentTime+4)}catch(e){}mCur=null}};
   const mermaidSing=level=>{const t0=c.currentTime+.05,sc=[440,523.25,587.33,659.25,783.99,880,1046.5].map(f=>f*1.5),V={a:[800,1150,2900],o:[450,800,2830],u:[325,700,2530],e:[400,1700,2600]},VK=["a","o","u","a","e","o"];
     const out=c.createGain();out.gain.value=level;out.connect(master);out.connect(verb);out.connect(mVerb());
     const o1=c.createOscillator(),o2=c.createOscillator();o1.type="sawtooth";o2.type="triangle";const src=c.createGain();src.gain.value=.5;o1.connect(src);o2.connect(src);
@@ -618,7 +623,7 @@ function buildSound(){const A=window.AudioContext||window.webkitAudioContext;if(
       o1.frequency.setTargetAtTime(f,t,.07);o2.frequency.setTargetAtTime(f,t,.07);F.forEach((fl,j)=>fl.frequency.setTargetAtTime(v[j],t,.18));
       env.gain.setTargetAtTime(.55,t,.12);env.gain.setTargetAtTime(.38,t+dur*.6,.2);vg.gain.setValueAtTime(0,t);vg.gain.setTargetAtTime(f*.014,t+.35,.25);t+=dur}
     env.gain.setTargetAtTime(0,t,.5);[o1,o2,vib].forEach(o=>{o.start(t0);o.stop(t+3)});setTimeout(()=>out.disconnect(),(t-t0+3.5)*1000);return t-t0+1.5};
-  return{c,master,blip,whale,start,mermaidSing}}
+  return{c,master,blip,whale,start,mermaidSing,songPlay,songLevel,songStop,loadM}}
 function thunder(){if(!snd.on||!snd.c||snd.c.state!=="running")return;const c=snd.c,t=c.currentTime,len=c.sampleRate*4,b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);let l=0;
   for(let i=0;i<len;i++){l=.985*l+.015*(Math.random()*2-1);d[i]=l*6*Math.pow(1-i/len,1.6)*(1+.6*Math.sin(i/c.sampleRate*9))}
   const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type="lowpass";f.frequency.value=380;const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.9,t+.25);g.gain.linearRampToValueAtTime(0,t+4);
@@ -630,7 +635,7 @@ function sndUI(){const b=$("#snd"),l=snd.on?"Tắt tiếng sóng":"Bật tiếng
 function setSound(on){snd.on=on;lsSet(SK,on);sndUI();
   if(on){if(!snd.c){const s=buildSound();if(!s){snd.on=false;sndUI();return}Object.assign(snd,s)}const c=snd.c,gn=snd.master.gain;clearTimeout(snd.st);c.resume().catch(()=>{});
     const t=c.currentTime;gn.cancelScheduledValues(t);gn.setValueAtTime(gn.value,t);gn.linearRampToValueAtTime(.55,t+2.5);
-    if(snd.stop&&snd.cur!==snd.mode){snd.stop();snd.stop=null}if(!snd.stop){snd.stop=snd.start(snd.mode);snd.cur=snd.mode}}
+    if(snd.stop&&snd.cur!==snd.mode){snd.stop();snd.stop=null}if(!snd.stop){snd.stop=snd.start(snd.mode);snd.cur=snd.mode;snd.loadM&&snd.loadM()}}
   else if(snd.c){if(snd.stop){snd.stop();snd.stop=null}const c=snd.c,gn=snd.master.gain,t=c.currentTime;gn.cancelScheduledValues(t);gn.setValueAtTime(gn.value,t);gn.linearRampToValueAtTime(0,t+.8);snd.st=setTimeout(()=>c.suspend().catch(()=>{}),900)}}
 snd.mode=(lsGet(SM,{})||{}).m||"day";
 const SMODES=[["day","Dưới đáy biển"],["bo","Sóng vỗ bờ"],["mua","Mưa trên mặt biển"]];
@@ -1258,7 +1263,8 @@ function init3D(){
       if(Math.random()<.6){const i=spI=(spI+1)%SPN,w=new T.Vector3(rnd(-.5,.5),rnd(-.3,.3),rnd(-2.5,-.3)).applyMatrix4(MM.matrixWorld);spP[i*3]=w.x;spP[i*3+1]=w.y;spP[i*3+2]=w.z;spL[i]=1.6;
         const h=Math.random();const col=new T.Color().setHSL(h,.8,.75);spC[i*3]=col.r;spC[i*3+1]=col.g;spC[i*3+2]=col.b}
       /* tiếng hát: to dần khi lại gần */
-      if(now>ST.sing&&typeof snd!=="undefined"&&snd.on&&snd.mermaidSing&&!ST.leave){const dist=p.distanceTo(cam.position),lv=Math.max(.04,Math.min(.32,.42-dist*.009));const dur=snd.mermaidSing(lv);ST.sing=now+dur+2+Math.random()*4}}}
+      if(typeof snd!=="undefined"&&snd.on&&snd.songPlay){const dist=p.distanceTo(cam.position),lv=Math.max(.12,Math.min(.9,1.05-dist*.018));
+        if(ST.leave)snd.songStop();else{snd.songLevel(lv);if(now>ST.sing){const dur=snd.songPlay(lv);ST.sing=now+(dur?dur+12+Math.random()*10:1)}}}}}
 
   /* bọt khí sủi lên từ 3 khe dưới cát */
   const bubTex=tex(g=>{g.strokeStyle="rgba(255,255,255,.95)";g.lineWidth=7;g.beginPath();g.arc(64,64,52,0,6.2832);g.stroke();
@@ -1592,7 +1598,7 @@ setTimeout(()=>{if(!loaded&&!(window.claude&&window.claude.use))startLocal("Thư
 (async()=>{
   try{
     const use=window.claude&&window.claude.use;
-    if(!use){startLocal("Thư được lưu ngay trong máy này. Nhớ thỉnh thoảng sao lưu. (bản 31)");try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}return}
+    if(!use){startLocal("Thư được lưu ngay trong máy này. Nhớ thỉnh thoảng sao lưu. (bản 32)");try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}return}
     const [db,user]=await Promise.all([use("db"),use("user")]);
     const uid=user?await user.id():null;
     if(!db||!uid){startLocal("Đăng nhập để giữ thư lâu dài; hiện chỉ lưu trên trình duyệt này.");return}
